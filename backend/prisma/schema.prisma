@@ -9,7 +9,6 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
-
 model Messwert {
   id        Int     @id @default(autoincrement())
   wert      Float
@@ -20,8 +19,8 @@ model Messwert {
 
 model Sensor {
   id         Int     @id @default(autoincrement())
-  messGroeße String
-  name       String 
+  messGroesse String
+  name       String
   fahrzeugId Int
   Fahrzeug   Fahrzeug   @relation(fields: [fahrzeugId], references: [id])
   Messwerte  Messwert []
@@ -30,15 +29,16 @@ model Sensor {
 model Fahrzeug {
   id             Int        @id @default(autoincrement())
   name           String
-  letzteWartung  DateTime
-  Anhaenge       Anhang [] 
+  // letzteWartung  DateTime // 3NF - steht im Protokoll
+  Anhaenge       Anhang []
   Sensoren       Sensor []
   Fahrten        Fahrt []
 }
 
 model Fahrt {
   id            Int         @id @default(autoincrement())
-  lapMap        String
+  strecke       String
+  datum          DateTime
   fahrzeugId    Int
   nutzerId      Int
   Fahrzeug      Fahrzeug @relation(fields: [fahrzeugId], references: [id])
@@ -48,7 +48,7 @@ model Fahrt {
 model Protokoll {
   id        Int      @id @default(autoincrement())
   datum     DateTime
-  daten     Bytes
+  daten     Json
   nutzerId  Int
   Nutzer    Nutzer   @relation(fields: [nutzerId], references: [id])
   Anhaenge  Anhang []
@@ -57,11 +57,11 @@ model Protokoll {
 model Nutzer {
   id         Int       @id @default(autoincrement())
   name       String
-  email      String    
+  email      String
   rolleId    Int
-  avatar     PNG
-  passwort   String
-  Rolle      Rolle     @relation(fields: [rolleId], references: [id])
+  avatar     Bytes?
+  passwort   Bytes
+  Rolle      Rolle [] // impliziter join table, da keine weitere Komplexität notwendig https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations
   Fahrten    Fahrt []
   Protokolle Protokoll []
 }
@@ -75,8 +75,9 @@ model Rolle {
 model Anhang {
   id          Int       @id @default(autoincrement())
   name        String
-  fahrzeugId  Int
-  protokollId Int
-  Fahrzeug    Fahrzeug  @relation(fields: [fahrzeugId], references: [id])
-  Protokoll   Protokoll @relation(fields: [protokollId], references: [id])
+  fahrzeugId  Int?
+  protokollId Int?
+  anhangTyp   String
+  Fahrzeug    Fahrzeug?  @relation(fields: [fahrzeugId], references: [id]) // wird in typescript später sichergestellt, dass entweder oder ist, siehe https://www.prisma.io/docs/orm/prisma-schema/data-model/table-inheritance
+  Protokoll   Protokoll? @relation(fields: [protokollId], references: [id])
 }
