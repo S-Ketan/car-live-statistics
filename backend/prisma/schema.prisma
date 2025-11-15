@@ -9,7 +9,74 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
-model User {
-  id Int @id @default(autoincrement())
-  name String
+
+model Messwert {
+  id        Int     @id @default(autoincrement())
+  wert      Float
+  zeitpunkt DateTime
+  sensorId  Int
+  Sensor    Sensor @relation(fields: [sensorId], references: [id])
+}
+
+model Sensor {
+  id         Int     @id @default(autoincrement())
+  messGroeße String
+  name       String 
+  fahrzeugId Int
+  Fahrzeug   Fahrzeug   @relation(fields: [fahrzeugId], references: [id])
+  Messwerte  Messwert []
+}
+
+model Fahrzeug {
+  id             Int        @id @default(autoincrement())
+  name           String
+  letzteWartung  DateTime
+  Anhaenge       Anhang [] 
+  Sensoren       Sensor []
+  Fahrten        Fahrt []
+}
+
+model Fahrt {
+  id            Int         @id @default(autoincrement())
+  lapMap        String
+  fahrzeugId    Int
+  nutzerId      Int
+  Fahrzeug      Fahrzeug @relation(fields: [fahrzeugId], references: [id])
+  Nutzer        Nutzer   @relation(fields: [nutzerId], references: [id])
+}
+
+model Protokoll {
+  id        Int      @id @default(autoincrement())
+  datum     DateTime
+  daten     Bytes
+  nutzerId  Int
+  Nutzer    Nutzer   @relation(fields: [nutzerId], references: [id])
+  Anhaenge  Anhang []
+}
+
+model Nutzer {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String    
+  rolleId    Int
+  avatar     PNG
+  passwort   String
+  Rolle      Rolle     @relation(fields: [rolleId], references: [id])
+  Fahrten    Fahrt []
+  Protokolle Protokoll []
+}
+
+model Rolle {
+  id       Int           @id @default(autoincrement())
+  name     String
+  Nutzer   Nutzer []
+}
+
+model Anhang {
+  id          Int       @id @default(autoincrement())
+  name        String
+  fahrzeugId  Int
+  protokollId Int
+  Fahrzeug    Fahrzeug  @relation(fields: [fahrzeugId], references: [id])
+  Protokoll   Protokoll @relation(fields: [protokollId], references: [id])
 }
