@@ -9,75 +9,75 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
-model Messwert {
-  id        Int     @id @default(autoincrement())
-  wert      Float
-  zeitpunkt DateTime
+model Measurement {
+  id        Int      @id @default(autoincrement())
+  value     Float
+  timepoint DateTime
   sensorId  Int
-  Sensor    Sensor @relation(fields: [sensorId], references: [id])
+  Sensor    Sensor   @relation(fields: [sensorId], references: [id])
 }
 
 model Sensor {
-  id         Int     @id @default(autoincrement())
-  messGroesse String
-  name       String
-  fahrzeugId Int
-  Fahrzeug   Fahrzeug   @relation(fields: [fahrzeugId], references: [id])
-  Messwerte  Messwert []
-}
-
-model Fahrzeug {
-  id             Int        @id @default(autoincrement())
-  name           String
-  // letzteWartung  DateTime // 3NF - steht im Protokoll
-  Anhaenge       Anhang []
-  Sensoren       Sensor []
-  Fahrten        Fahrt []
-}
-
-model Fahrt {
-  id            Int         @id @default(autoincrement())
-  strecke       String
-  datum          DateTime
-  fahrzeugId    Int
-  nutzerId      Int
-  Fahrzeug      Fahrzeug @relation(fields: [fahrzeugId], references: [id])
-  Nutzer        Nutzer   @relation(fields: [nutzerId], references: [id])
-}
-
-model Protokoll {
-  id        Int      @id @default(autoincrement())
-  datum     DateTime
-  daten     Json
-  nutzerId  Int
-  Nutzer    Nutzer   @relation(fields: [nutzerId], references: [id])
-  Anhaenge  Anhang []
-}
-
-model Nutzer {
-  id         Int       @id @default(autoincrement())
-  name       String
-  email      String
-  rolleId    Int
-  avatar     Bytes?
-  passwort   Bytes
-  Rolle      Rolle [] // impliziter join table, da keine weitere Komplexität notwendig https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations
-  Fahrten    Fahrt []
-  Protokolle Protokoll []
-}
-
-model Rolle {
-  id       Int           @id @default(autoincrement())
-  name     String
-  Nutzer   Nutzer []
-}
-
-model Anhang {
-  id          Int       @id @default(autoincrement())
+  id          Int           @id @default(autoincrement())
+  unit        String
   name        String
-  fahrzeugId  Int?
-  protokollId Int?
-  anhangTyp   String
-  Fahrzeug    Fahrzeug?  @relation(fields: [fahrzeugId], references: [id]) // wird in typescript später sichergestellt, dass entweder oder ist, siehe https://www.prisma.io/docs/orm/prisma-schema/data-model/table-inheritance
-  Protokoll   Protokoll? @relation(fields: [protokollId], references: [id])
+  vehicleId   Int
+  Vehicle     Vehicle       @relation(fields: [vehicleId], references: [id])
+  Measurement Measurement[]
+}
+
+model Vehicle {
+  id           Int           @id @default(autoincrement())
+  name         String
+  // letzteWartung  DateTime // 3NF - steht im Protokoll
+  Attachements Attachement[]
+  Sensors      Sensor[]
+  Drives       Drive[]
+}
+
+model Drive {
+  id        Int      @id @default(autoincrement())
+  route     String
+  date      DateTime
+  vehicleId Int
+  userId    Int
+  Vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
+  User      User     @relation(fields: [userId], references: [id])
+}
+
+model Protocol {
+  id           Int           @id @default(autoincrement())
+  date         DateTime
+  data         Json
+  userId       Int
+  User         User          @relation(fields: [userId], references: [id])
+  Attachements Attachement[]
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String
+  roleId    Int
+  avatar    Bytes?
+  password  Bytes
+  Role      Role[] // impliziter join table, da keine weitere Komplexität notwendig https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations
+  Drives    Drive[]
+  Protocols Protocol[]
+}
+
+model Role {
+  id   Int    @id @default(autoincrement())
+  name String
+  User User[]
+}
+
+model Attachement {
+  id              Int       @id @default(autoincrement())
+  name            String
+  vehicleId       Int?
+  protocolId      Int?
+  attachementType String
+  Vehicle         Vehicle?  @relation(fields: [vehicleId], references: [id]) // wird in typescript später sichergestellt, dass entweder oder ist, siehe https://www.prisma.io/docs/orm/prisma-schema/data-model/table-inheritance
+  Protocol        Protocol? @relation(fields: [protocolId], references: [id])
 }
