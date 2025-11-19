@@ -12,7 +12,7 @@ datasource db {
 model Measurement {
   id        Int      @id @default(autoincrement())
   value     Float
-  timepoint DateTime
+  date      DateTime
   sensorId  Int
   Sensor    Sensor   @relation(fields: [sensorId], references: [id])
 }
@@ -37,8 +37,9 @@ model Vehicle {
 
 model Drive {
   id        Int      @id @default(autoincrement())
-  route     String
+  track     String
   date      DateTime
+  conditions Json // nicht durch DB eingeschränkt, ob Wetter oder Akkuzustand
   vehicleId Int
   userId    Int
   Vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
@@ -48,7 +49,7 @@ model Drive {
 model Protocol {
   id           Int           @id @default(autoincrement())
   date         DateTime
-  data         Json
+  data         Json          // im protokoll kann alles stehen - daher nosql-like speicherung
   userId       Int
   User         User          @relation(fields: [userId], references: [id])
   Attachements Attachement[]
@@ -58,7 +59,6 @@ model User {
   id        Int        @id @default(autoincrement())
   name      String
   email     String
-  roleId    Int
   avatar    Bytes?
   password  Bytes
   Role      Role[] // impliziter join table, da keine weitere Komplexität notwendig https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations
@@ -78,6 +78,7 @@ model Attachement {
   vehicleId       Int?
   protocolId      Int?
   attachementType String
+  data            Bytes
   Vehicle         Vehicle?  @relation(fields: [vehicleId], references: [id]) // wird in typescript später sichergestellt, dass entweder oder ist, siehe https://www.prisma.io/docs/orm/prisma-schema/data-model/table-inheritance
   Protocol        Protocol? @relation(fields: [protocolId], references: [id])
 }
