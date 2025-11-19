@@ -38,7 +38,8 @@ model Vehicle {
 model Drive {
   id        Int      @id @default(autoincrement())
   track     String
-  date      DateTime
+  startTime DateTime
+  endTime   DateTime
   conditions Json // nicht durch DB eingeschränkt, ob Wetter oder Akkuzustand
   vehicleId Int
   userId    Int
