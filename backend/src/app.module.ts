@@ -3,7 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
-import { DriveModule } from './drive/drive.module';
+import { ProtocolsModule } from './protocols/protocols.module';
 
 @Module({
   imports: [
@@ -12,7 +12,7 @@ import { DriveModule } from './drive/drive.module';
       envFilePath: '.env',
     }),
     PrismaModule,
-    DriveModule,
+    ProtocolsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -2,6 +2,10 @@ generator client {
   provider = "prisma-client-js"
 }
 
+generator json {
+  provider  = "prisma-json-types-generator"
+  allowAny  = false
+}
 
 datasource db {
   provider          = "mysql"
@@ -50,6 +54,7 @@ model Drive {
 model Protocol {
   id           Int           @id @default(autoincrement())
   date         DateTime
+  /// [ProtocolData]
   data         Json          // im protokoll kann alles stehen - daher nosql-like speicherung
   userId       Int
   User         User          @relation(fields: [userId], references: [id])
