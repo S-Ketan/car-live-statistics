@@ -1,0 +1,9 @@
+# Ignore everything
+*
+
+# Except these folders
+!backend/
+!docs/
+
+# Allow the gitignore file itself
+!.gitignore
