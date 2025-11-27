@@ -31,4 +31,33 @@ export class ProtocolsService {
   remove(id: number) {
     this.prismaService.protocol.delete({ where: { id: id } });
   }
+
+  async duplicate(id: number) {
+    let old = await this.prismaService.protocol.findUniqueOrThrow({
+      where: { id: id },
+    });
+    old.data.data.forEach((element) => {
+      switch (element.type) {
+        case 'checkBox': {
+          element.checked = false;
+          break;
+        }
+        case 'number': {
+          element.value = undefined;
+          break;
+        }
+        case 'text': {
+          element.value = '';
+          break;
+        }
+      }
+    });
+    this.prismaService.protocol.create({
+      data: {
+        date: old.date,
+        data: old.data,
+        userId: old.userId,
+      },
+    });
+  }
 }

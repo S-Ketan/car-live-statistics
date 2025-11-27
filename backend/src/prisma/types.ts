@@ -15,7 +15,6 @@ declare global {
     type ChapterIdentifier = `${number}.${number}`;
 
     type TestPoint = (CheckBoxPoint | NumberPoint | TextPoint) & {
-      type: 'checkBox' | 'number' | 'select';
       name: string;
       chapter: ChapterIdentifier;
     };
@@ -31,7 +30,7 @@ declare global {
 
     interface NumberPoint extends BasePoint {
       type: 'number';
-      value: number;
+      value?: number;
     }
 
     interface TextPoint extends BasePoint {

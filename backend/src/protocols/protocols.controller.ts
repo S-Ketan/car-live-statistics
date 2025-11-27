@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Copy,
 } from '@nestjs/common';
 import { ProtocolsService } from './protocols.service';
 import { CreateProtocolDto } from './dto/create-protocol.dto';
@@ -18,6 +19,10 @@ export class ProtocolsController {
   @Post()
   create(@Body() createProtocolDto: CreateProtocolDto) {
     return this.protocolsService.create(createProtocolDto);
+  }
+  @Copy(':id')
+  duplicate(@Param('id') id: string) {
+    return this.protocolsService.duplicate(+id);
   }
 
   @Get()
