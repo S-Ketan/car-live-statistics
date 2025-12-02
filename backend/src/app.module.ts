@@ -7,6 +7,7 @@ import { ProtocolsModule } from './protocols/protocols.module';
 import { DriveModule } from './drive/drive.module';
 import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
+import { SensorModule } from './sensor/sensor.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { UsersModule } from './users/users.module';
     DriveModule,
     RolesModule,
     UsersModule,
+    SensorModule,
   ],
   controllers: [AppController],
   providers: [AppService],
