@@ -28,10 +28,11 @@ export class UsersService {
     return this.prisma.user.findUniqueOrThrow({
       where: { id },
       include: { Role: true, Drives: true },
+    })
   }
 
   update(id: number, dto: UpdateUserDto) {
-    const data: any = {
+    const data: Partial<User> = {
       name: dto.name,
       email: dto.email,
     };
