@@ -8,6 +8,7 @@ import { DriveModule } from './drive/drive.module';
 import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
 import { SensorModule } from './sensor/sensor.module';
+import { AttachmentsModule } from './attachments/attachments.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { SensorModule } from './sensor/sensor.module';
     RolesModule,
     UsersModule,
     SensorModule,
+    AttachmentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
