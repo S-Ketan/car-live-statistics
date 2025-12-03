@@ -13,13 +13,13 @@ export class SensorService {
   findAll(vehicleId?: number) {
     return this.prisma.sensor.findMany({
       where: vehicleId ? { vehicleId } : undefined,
-      include: { Vehicle: { select: { name: true } } },
+      include: { vehicle: { select: { name: true } } },
     });
   }
   findOne(id: number) {
     return this.prisma.sensor.findUniqueOrThrow({
       where: { id },
-      include: { Measurement: { orderBy: { date: 'desc' } } },
+      include: { measurement: { orderBy: { date: 'desc' } } },
     });
   }
   update(id: number, dto: UpdateSensorDto) {

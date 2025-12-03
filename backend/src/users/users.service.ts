@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -20,14 +21,14 @@ export class UsersService {
 
   findAll() {
     return this.prisma.user.findMany({
-      include: { Role: true },
+      include: { role: true },
     });
   }
 
   findOne(id: number) {
     return this.prisma.user.findUniqueOrThrow({
       where: { id },
-      include: { Role: true, Drives: true },
+      include: { role: true, drives: true },
     })
   }
 
@@ -58,11 +59,11 @@ export class UsersService {
     return this.prisma.user.update({
       where: { id: userId },
       data: {
-        Role: {
+        role: {
           connect: { id: roleId },
         },
       },
-      include: { Role: true },
+      include: { role: true },
     });
   }
 
@@ -70,11 +71,11 @@ export class UsersService {
     return this.prisma.user.update({
       where: { id: userId },
       data: {
-        Role: {
+        role: {
           disconnect: { id: roleId },
         },
       },
-      include: { Role: true },
+      include: { role: true },
     });
   }
 }

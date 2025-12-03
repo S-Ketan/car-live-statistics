@@ -18,7 +18,7 @@ model Measurement {
   value     Float
   date      DateTime
   sensorId  Int
-  Sensor    Sensor   @relation(fields: [sensorId], references: [id])
+  sensor    Sensor   @relation(fields: [sensorId], references: [id])
 }
 
 model Sensor {
@@ -26,17 +26,17 @@ model Sensor {
   unit        String
   name        String
   vehicleId   Int
-  Vehicle     Vehicle       @relation(fields: [vehicleId], references: [id])
-  Measurement Measurement[]
+  vehicle     Vehicle       @relation(fields: [vehicleId], references: [id])
+  measurement Measurement[]
 }
 
 model Vehicle {
   id           Int           @id @default(autoincrement())
   name         String
   // letzteWartung  DateTime // 3NF - steht im Protokoll
-  Attachements Attachement[]
-  Sensors      Sensor[]
-  Drives       Drive[]
+  attachments Attachment[]
+  sensors      Sensor[]
+  drives       Drive[]
 }
 
 model Drive {
@@ -47,8 +47,8 @@ model Drive {
   conditions Json // nicht durch DB eingeschränkt, ob Wetter oder Akkuzustand
   vehicleId Int
   userId    Int
-  Vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
-  User      User     @relation(fields: [userId], references: [id])
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 model Protocol {
@@ -58,7 +58,7 @@ model Protocol {
   data         Json          // im protokoll kann alles stehen - daher nosql-like speicherung
   userId       Int
   User         User          @relation(fields: [userId], references: [id])
-  Attachements Attachement[]
+  attachments Attachment[]
 }
 
 model User {
@@ -67,24 +67,24 @@ model User {
   email     String
   avatar    Bytes?
   password  Bytes
-  Role      Role[] // impliziter join table, da keine weitere Komplexität notwendig https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations
-  Drives    Drive[]
-  Protocols Protocol[]
+  role      Role[] // impliziter join table, da keine weitere Komplexität notwendig https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations
+  drives    Drive[]
+  protocols Protocol[]
 }
 
 model Role {
   id   Int    @id @default(autoincrement())
   name String
-  User User[]
+  user User[]
 }
 
-model Attachement {
+model Attachment {
   id              Int       @id @default(autoincrement())
   name            String
   vehicleId       Int?
   protocolId      Int?
-  attachementType String
+  attachmentType String
   data            Bytes
-  Vehicle         Vehicle?  @relation(fields: [vehicleId], references: [id]) // wird in typescript später sichergestellt, dass entweder oder ist, siehe https://www.prisma.io/docs/orm/prisma-schema/data-model/table-inheritance
-  Protocol        Protocol? @relation(fields: [protocolId], references: [id])
+  vehicle         Vehicle?  @relation(fields: [vehicleId], references: [id]) // wird in typescript später sichergestellt, dass entweder oder ist, siehe https://www.prisma.io/docs/orm/prisma-schema/data-model/table-inheritance
+  protocol        Protocol? @relation(fields: [protocolId], references: [id])
 }

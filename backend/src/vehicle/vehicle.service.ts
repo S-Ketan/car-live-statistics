@@ -1,51 +1,55 @@
 
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
 
 @Injectable()
 export class VehicleService {
-  private vehicles = [];
-  private idCounter = 1;
-
-  create(dto: CreateVehicleDto) {
-    const newVehicle = {
-      id: this.idCounter++,
-      name: dto.name,
-      attachments: [],
-      sensors: [],
-      drives: [],
-    };
-
-    this.vehicles.push(newVehicle);
-    return newVehicle;
-  }
+  constructor(private prisma: PrismaService) {}
 
   findAll() {
-    return this.vehicles;
+    return this.prisma.vehicle.findMany({
+      include: {
+        attachments: true,
+        sensors: true,
+        drives: true,
+      },
+    });
   }
 
-  findOne(id: number) {
-    const vehicle = this.vehicles.find((v) => v.id === id);
-    if (!vehicle) {
-      throw new NotFoundException(`Vehicle with ID ${id} not found`);
-    }
+  async findOne(id: number) {
+    const vehicle = await this.prisma.vehicle.findUnique({
+      where: { id },
+      include: {
+        attachments: true,
+        sensors: true,
+        drives: true,
+      },
+    });
+
+    if (!vehicle) throw new NotFoundException('Vehicle not found');
     return vehicle;
+  }
+
+  create(dto: CreateVehicleDto) {
+    return this.prisma.vehicle.create({
+      data: {
+        name: dto.name,
+      },
+    });
   }
 
   update(id: number, dto: UpdateVehicleDto) {
-    const vehicle = this.findOne(id);
-    Object.assign(vehicle, dto);
-    return vehicle;
+    return this.prisma.vehicle.update({
+      where: { id },
+      data: dto,
+    });
   }
 
   remove(id: number) {
-    const index = this.vehicles.findIndex((v) => v.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Vehicle with ID ${id} not found`);
-    }
-
-    this.vehicles.splice(index, 1);
-    return { deleted: true };
+    return this.prisma.vehicle.delete({
+      where: { id },
+    });
   }
 }

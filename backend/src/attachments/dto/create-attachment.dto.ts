@@ -6,5 +6,5 @@ export class CreateAttachmentDto {
   @IsString()
   name!: string;
   @IsString()
-  attachementType!: string;
+  attachmentType!: string;
 }
