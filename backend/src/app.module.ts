@@ -9,6 +9,7 @@ import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
 import { SensorModule } from './sensor/sensor.module';
 import { AttachmentsModule } from './attachments/attachments.module';
+import { VehicleModule } from './vehicle/vehicle.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AttachmentsModule } from './attachments/attachments.module';
     UsersModule,
     SensorModule,
     AttachmentsModule,
+    VehicleModule,
   ],
   controllers: [AppController],
   providers: [AppService],
