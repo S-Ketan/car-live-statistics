@@ -10,6 +10,7 @@ import { UsersModule } from './users/users.module';
 import { SensorModule } from './sensor/sensor.module';
 import { AttachmentsModule } from './attachments/attachments.module';
 import { VehicleModule } from './vehicle/vehicle.module';
+import { MeasurementModule } from './measurement/measurement.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { VehicleModule } from './vehicle/vehicle.module';
     SensorModule,
     AttachmentsModule,
     VehicleModule,
+    MeasurementModule,
   ],
   controllers: [AppController],
   providers: [AppService],
