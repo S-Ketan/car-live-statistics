@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Copy,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ProtocolsService } from './protocols.service';
 import { CreateProtocolDto } from './dto/create-protocol.dto';
@@ -21,7 +22,7 @@ export class ProtocolsController {
     return this.protocolsService.create(createProtocolDto);
   }
   @Copy(':id')
-  duplicate(@Param('id') id: string) {
+  duplicate(@Param('id', ParseIntPipe) id: number) {
     return this.protocolsService.duplicate(+id);
   }
 
@@ -31,20 +32,20 @@ export class ProtocolsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.protocolsService.findOne(+id);
   }
 
   @Patch(':id')
   update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateProtocolDto: UpdateProtocolDto,
   ) {
     return this.protocolsService.update(+id, updateProtocolDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.protocolsService.remove(+id);
   }
 }

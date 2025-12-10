@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { AttachmentsService } from './attachments.service';
 import { CreateAttachmentDto } from './dto/create-attachment.dto';
@@ -17,7 +18,7 @@ export class AttachmentsController {
 
   @Post('/vehicle/:id')
   attachVehicle(
-    @Param('id') vehicleId: number,
+    @Param('id', ParseIntPipe) vehicleId: number,
     @Body() createAttachmentDto: CreateAttachmentDto,
   ) {
     return this.attachmentsService.attachVehicle(
@@ -28,7 +29,7 @@ export class AttachmentsController {
 
   @Post('/protocol/:id')
   attachProtocol(
-    @Param('id') protocolId: number,
+    @Param('id', ParseIntPipe) protocolId: number,
     @Body() createAttachmentDto: CreateAttachmentDto,
   ) {
     return this.attachmentsService.attachProtocol(
@@ -39,14 +40,14 @@ export class AttachmentsController {
 
   @Patch(':id')
   update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateAttachmentDto: UpdateAttachmentDto,
   ) {
-    return this.attachmentsService.update(+id, updateAttachmentDto);
+    return this.attachmentsService.update(id, updateAttachmentDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.attachmentsService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.attachmentsService.remove(id);
   }
 }
