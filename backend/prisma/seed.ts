@@ -1,0 +1,154 @@
+
+import { PrismaClient } from "@prisma/client";
+import { faker } from "@faker-js/faker";
+import dotenv from "dotenv";
+dotenv.config();
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log("Random seeding...");
+
+  // Rollen
+  const roles = await prisma.role.createMany({
+    data: Array.from({ length: 3 }).map(() => ({
+      name: faker.word.noun().toUpperCase(), // z.B. "TECHNIK", "ADMIN", "SUPPORT"
+    })),
+  });
+
+  const roleList = await prisma.role.findMany();
+
+  // Users
+  const users = await Promise.all(
+    Array.from({ length: 5 }).map(() =>
+      prisma.user.create({
+        data: {
+          name: faker.person.fullName(),
+          email: faker.internet.email(),
+          password: Buffer.from(faker.internet.password()),
+          role: {
+            connect: [
+              roleList[Math.floor(Math.random() * roleList.length)] // random Rolle
+            ]
+          }
+        }
+      })
+    )
+  );
+
+  // Vehicles
+  const vehicles = await Promise.all(
+    Array.from({ length: 5 }).map(() =>
+      prisma.vehicle.create({
+        data: {
+          name: faker.vehicle.vehicle(),
+        },
+      })
+    )
+  );
+
+  // sensors
+  const sensors: any[] = [];
+
+  for (const v of vehicles) {
+    const s = await Promise.all(
+      Array.from({ length: faker.number.int({ min: 2, max: 4 }) }).map(() =>
+        prisma.sensor.create({
+          data: {
+            name: faker.science.unit().name,
+            unit: faker.science.unit().symbol,
+            vehicleId: v.id,
+          },
+        })
+      )
+    );
+    sensors.push(...s);
+  }
+
+  // Measurements
+  for (const sensor of sensors) {
+    await prisma.measurement.createMany({
+      data: Array.from({ length: faker.number.int({ min: 5, max: 20 }) }).map(() => ({
+        value: faker.number.float({ min: -50, max: 100 }),
+        date: faker.date.recent({ days: 30 }),
+        sensorId: sensor.id,
+      })),
+    });
+  }
+
+  // Drives
+  const drives = await Promise.all(
+    Array.from({ length: 10 }).map(() => {
+      const start = faker.date.recent({ days: 10 });
+      const end = new Date(start.getTime() + faker.number.int({ min: 10, max: 180 }) * 60000);
+
+      return prisma.drive.create({
+        data: {
+          track: faker.location.streetAddress(),
+          startTime: start,
+          endTime: end,
+          conditions: {
+            weather: faker.helpers.arrayElement([
+            "sunny",
+            "rainy",
+            "cloudy",
+            "windy",
+            "stormy",
+            ]),
+            temperature: faker.number.int({ min: -5, max: 35 }),
+            battery: faker.number.int({ min: 10, max: 100 }),
+          },
+          vehicleId: vehicles[Math.floor(Math.random() * vehicles.length)].id,
+          userId: users[Math.floor(Math.random() * users.length)].id,
+        },
+      });
+    })
+  );
+
+  // Protocols
+  const protocols = await Promise.all(
+    users.map((user) =>
+      prisma.protocol.create({
+        data: {
+          date: faker.date.recent(),
+          data: {
+            note: faker.lorem.sentence(),
+            status: faker.helpers.arrayElement(["OK", "WARNUNG", "FEHLER"]),
+          } as any,
+          userId: user.id,
+        },
+      })
+    )
+  );
+
+  // Attachments
+  await Promise.all(
+    Array.from({ length: 10 }).map(() =>
+      prisma.attachment.create({
+        data: {
+          name: faker.system.fileName(),
+          attachmentType: faker.system.mimeType(),
+          data: Buffer.from(faker.string.sample(50)), // Fake bytes
+          vehicleId:
+            faker.datatype.boolean()
+              ? vehicles[Math.floor(Math.random() * vehicles.length)].id
+              : null,
+          protocolId:
+            faker.datatype.boolean()
+              ? protocols[Math.floor(Math.random() * protocols.length)].id
+              : null,
+        },
+      })
+    )
+  );
+
+  console.log("Seeded");
+}
+
+main()
+  .then(() => prisma.$disconnect())
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    process.exit(1);
+  });
