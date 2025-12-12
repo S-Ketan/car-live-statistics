@@ -1,31 +1,58 @@
-import { useState } from 'react'
-import './App.css'
-import Logo_Car from './assets/Logo_white_background.png'
 
-function App() {
-  const [count, setCount] = useState(0)
+import './App.css';
 
-  return (
-    <>
+
+import {
+  createBrowserRouter,
+  RouterProvider,
+} from "react-router-dom";
+import Header from './Components/Header';
+import Footer from './Components/Footer';
+import type { RouteObject } from "react-router-dom";
+import type { FC } from "react";
+import ProfileEditPage from './Pages/ProfileEditPage/ProfileEditPage';
+
+
+
+
+const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: (
       <div>
-        <a href="">
-          <img src={Logo_Car} className="logo" alt="Vite logo" />
-        </a>
+        <Header />
+        Home
+        <Footer />
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+    ),
+  },
+  {
+    path: "/Profile",
+    element: (
+      <div >
+        <Header />
+        <ProfileEditPage />
+        <Footer />
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    ),
+  },
+  
+  {
+    path: "*",
+    element: (
+      <div>
+        <Header />
+        <h1>Page Not Found</h1>
+        <Footer />
+      </div>
+    ),
+  },
+];
 
-export default App
+const router = createBrowserRouter(routes);
+
+const App: FC = () => {
+  return <RouterProvider router={router} />;
+};  
+
+export default App;
