@@ -30,13 +30,11 @@ const routes: RouteObject[] = [
     path: "/Profile",
     element: (
       <div >
-        <Header />
         <ProfileEditPage />
-        <Footer />
       </div>
     ),
   },
-  
+
   {
     path: "*",
     element: (
@@ -53,6 +51,6 @@ const router = createBrowserRouter(routes);
 
 const App: FC = () => {
   return <RouterProvider router={router} />;
-};  
+};
 
 export default App;
