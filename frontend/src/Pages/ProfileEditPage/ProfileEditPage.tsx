@@ -8,6 +8,7 @@ const UserProfile: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [role, setRole] = useState<'Driver' | 'Mechanic' | 'Engineer'>('Engineer');
+  const [editing, setEditing] = useState(false);
 
 
   const userData = {
@@ -18,11 +19,17 @@ const UserProfile: React.FC = () => {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    setEditing(false);
     console.log('Data saved!');
   };
 
   const handleCancel = () => {
+    setEditing(false);
     console.log('Operation cancelled.');
+  };
+  const handleEdit = () => {
+    console.log('Editing data');
+    setEditing(true);
   };
 
   return (
@@ -35,7 +42,7 @@ const UserProfile: React.FC = () => {
       </header>
 
       <div className="profile-content">
-        <h2 className="section-title">Edit Profile</h2>
+        <h2 className="section-title">{editing ? 'Edit' : 'Your'} Profile</h2>
 
         {/* --- General Information Section --- */}
         <section className="info-section">
@@ -43,20 +50,20 @@ const UserProfile: React.FC = () => {
           <div className="info-grid">
             <div className="profile-picture-area">
               <img className="profile-picture-circle" src={avatar} alt="Default avatar" />
-              <button className="change-pic-button">Change Profile Picture</button>
+              {editing && <button className="change-pic-button">Change Profile Picture</button>}
             </div>
             <div className="info-fields">
               <div className="form-group">
                 <label>Name</label>
-                <input type="text" defaultValue={userData.name} />
+                <input type="text" defaultValue={userData.name} disabled={!editing} />
               </div>
               <div className="form-group">
                 <label>E-Mail</label>
-                <input type="email" defaultValue={userData.email} />
+                <input type="email" defaultValue={userData.email} disabled={!editing} />
               </div>
               <div className="form-group">
                 <label>Role</label>
-                <select value={role} onChange={(e) => setRole(e.target.value as 'Driver' | 'Mechanic' | 'Engineer')}>
+                <select value={role} onChange={(e) => setRole(e.target.value as 'Driver' | 'Mechanic' | 'Engineer')} disabled={!editing}>
                   <option value="Driver">Driver</option>
                   <option value="Mechanic">Mechanic</option>
                   <option value="Engineer">Engineer</option>
@@ -66,10 +73,10 @@ const UserProfile: React.FC = () => {
           </div>
         </section>
 
-        <hr className="divider" />
+        {editing && <hr className="divider" />}
 
         {/* --- Security Section --- */}
-        <section className="security-section">
+        {editing && <section className="security-section">
           <h3 className="section-subtitle">Security</h3>
           <div className="security-grid">
             <div className="form-group">
@@ -85,17 +92,22 @@ const UserProfile: React.FC = () => {
               <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* --- Buttons --- */}
-        <div className="action-buttons">
+        {!editing && <div className="action-buttons">
+          <button className="save-button" onClick={handleEdit}>
+            Edit
+          </button>
+        </div>}
+        {editing && <div className="action-buttons">
           <button className="save-button" onClick={handleSave}>
             Save
           </button>
           <button className="cancel-button" onClick={handleCancel}>
             Cancel
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );
