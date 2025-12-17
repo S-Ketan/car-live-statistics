@@ -45,4 +45,4 @@ interface TextPoint extends BasePoint {
     type: 'text';
     value: string;
 }
-    }
+
