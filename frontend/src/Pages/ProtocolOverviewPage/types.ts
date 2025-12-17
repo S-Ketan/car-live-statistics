@@ -3,6 +3,7 @@ export interface Protocol {
     date: Date,
     user: User,
     comment: string,
+    id: number,
 }
 
 interface User {
@@ -45,4 +46,3 @@ interface TextPoint extends BasePoint {
     type: 'text';
     value: string;
 }
-

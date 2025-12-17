@@ -1,0 +1,9 @@
+.list {
+    display: flex;
+    flex-direction: column;
+}
+
+.list details {
+    display: flex;
+    flex-direction: column;
+}

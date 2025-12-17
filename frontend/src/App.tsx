@@ -6,6 +6,7 @@ import DrivePage from './Pages/DrivePage/DrivePage';
 import ProtocolOverviewPage from './Pages/ProtocolOverviewPage/ProtocolOverviewPage';
 import UserProfile from './Pages/ProfileEditPage/ProfileEditPage';
 import Dashboard from './Pages/DashboardPage/Dashboard';
+import ProtocolPage from './Pages/ProtocolPage/ProtocolPage';
 
 const VehiclePage = () => <div><h1>Vehicle Page</h1></div>; //import wenn page da
 
@@ -70,6 +71,7 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/drive" element={<DrivePage />} />
         <Route path="/protocol" element={<ProtocolOverviewPage />} />
+        <Route path="/protocol/:id" element={<ProtocolPage />} />
         <Route path="/vehicle" element={<VehiclePage />} />
         <Route path="/profile-edit" element={<UserProfile />} />
       </Routes>
