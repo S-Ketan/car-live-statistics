@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import logo from '../../assets/Logo-white-text.png';
 import avatar from '../../assets/DefaultAvatar.webp';
 import './ProfileEditPage.css';
 
@@ -34,13 +33,6 @@ const UserProfile: React.FC = () => {
 
   return (
     <div className="profile-container">
-      <header className="header">
-        <div className="brand">
-          <img className="brand-logo" src={logo} alt="Car Live Statistics" />
-        </div>
-        <span className="header-status">Logged in: Engineer</span>
-      </header>
-
       <div className="profile-content">
         <h2 className="section-title">{editing ? 'Edit' : 'Your'} Profile</h2>
 

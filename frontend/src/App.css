@@ -1,29 +1,35 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Source+Sans+3:wght@400;600&display=swap");
 
 :root {
-  --bg-dark: #1a1a1a;       /* Hintergrund */
-  --bg-card: #ffffff;       /* Kacheln Hintergrund */
-  --text-main: #ffffff;     /* Text */
-  --text-dark: #0e2431;     /* Kacheln */
-  --accent-pink: #E6007E;
-  
-  --font-head: "Poppins", sans-serif;
-  --font-body: "Source Sans 3", sans-serif;
+    --bg-dark: #1a1a1a;
+    /* Hintergrund */
+    --bg-card: #ffffff;
+    /* Kacheln Hintergrund */
+    --text-main: #ffffff;
+    /* Text */
+    --text-dark: #0e2431;
+    /* Kacheln */
+    --accent-pink: #E6007E;
+    --muted: #c9c9c9;
+
+    --font-head: "Poppins", sans-serif;
+    --font-body: "Source Sans 3", sans-serif;
 }
 
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-body, html {
-  
-  font-family: var(--font-body);
-  background-color: var(--bg-dark);
-  color: var(--text-main);
-  overflow-x: hidden;
-  margin-top:50px;
+body,
+html {
+
+    font-family: var(--font-body);
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    overflow-x: hidden;
+    /* margin-top: 80px; */
 }
 
 /* --- Navigation --- */
@@ -71,4 +77,19 @@ body, html {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.25);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand-logo {
+    width: 180px;
+    height: auto;
+    padding: 4px;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
 }

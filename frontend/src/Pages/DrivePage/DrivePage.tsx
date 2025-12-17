@@ -3,8 +3,7 @@ import "./DrivePage.css";
 
 // If you already have Header/Footer components, use them.
 // Adjust paths if your folder names differ.
-import Header from "../../Components/Header";
-import Footer from "../../Components/Footer";
+
 
 // Put these in src/assets/ (or change paths)
 import logo from "../../assets/Logo-white-text.png";
@@ -58,7 +57,7 @@ export default function DrivePage() {
 
   return (
     <div className="drive-page">
-      <Header />
+     
 
       <main className="drive-main">
         {/* Top bar */}
@@ -161,7 +160,7 @@ export default function DrivePage() {
         </div>
       </main>
 
-      <Footer />
+      
     </div>
   );
 }

@@ -33,7 +33,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 32px;
+    /* padding: 32px; */
 }
 
 .profile-container {
@@ -42,42 +42,6 @@ body {
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     overflow: hidden;
-}
-
-.header {
-    padding: 24px 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    background: #1a1a1a;
-    border-bottom: 1px solid var(--stroke);
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.brand-logo {
-    width: 180px;          /* smaller width */
-    height: auto;          /* let height adjust */
-    padding: 4px;          /* reduce padding */
-    border-radius: 6px;    /* slightly smaller rounding */
-    background: transparent; /* remove the semi-transparent card look */
-    box-shadow: none;      /* remove the shadow for cleaner look */
-}
-
-
-
-.header-status {
-    color: var(--muted);
-    font-size: 0.95rem;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--stroke);
-    background: rgba(74, 74, 82, 0.35);
 }
 
 .profile-content {

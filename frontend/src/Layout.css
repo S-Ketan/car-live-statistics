@@ -1,0 +1,15 @@
+.layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.layout main {
+    flex: 1;
+    padding-top: 120px; /* Header height (100px) + spacing (20px) */
+    padding-bottom: 40px;
+}
+
+.layout footer {
+    margin-top: auto;
+}
