@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import logo from '../../assets/Logo_black_background.png';
+import logo from '../../assets/Logo-white-text.png';
 import avatar from '../../assets/DefaultAvatar.webp';
 import './ProfileEditPage.css';
 

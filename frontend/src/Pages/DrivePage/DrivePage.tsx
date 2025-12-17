@@ -7,7 +7,7 @@ import Header from "../../Components/Header";
 import Footer from "../../Components/Footer";
 
 // Put these in src/assets/ (or change paths)
-import logo from "../../assets/Logo_black_background.png";
+import logo from "../../assets/Logo-white-text.png";
 import defaultAvatar from "../../assets/DefaultAvatar.webp";
 
 import {
