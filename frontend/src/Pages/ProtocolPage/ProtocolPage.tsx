@@ -39,7 +39,7 @@ export default function ProtocolPage() {
             <p>
                 Protocol id {params.id}
             </p>
-            <details open>
+            <details open >
                 <summary>
                     Allgemein
                 </summary>
@@ -49,7 +49,7 @@ export default function ProtocolPage() {
                 <div className="form-group">
                     <label htmlFor="date"> Datum </label> <input id="date" type="text" defaultValue={protocol.date.toDateString()} />
                 </div>
-                <div className="form-group">
+                <div className="form-group comment-section">
                     <label htmlFor="comment"> Kommentar </label> <textarea id="comment" defaultValue={protocol.comment} />
                 </div>
             </details>

@@ -1,9 +1,27 @@
 .list {
     display: flex;
     flex-direction: column;
+    gap: 25px;
 }
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap");
 
 .list details {
     display: flex;
     flex-direction: column;
+
+}
+
+.comment-section {
+    margin-top: 15px;
+}
+
+#comment {
+    font-family: "Source Sans 3", system-ui, sans-serif;
+    padding: 5px;
+    border-radius: 8px;
+}
+
+.form-group {
+    margin-bottom: 10px;
 }
