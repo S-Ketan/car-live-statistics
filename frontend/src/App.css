@@ -2,10 +2,12 @@
 
 :root {
   --bg-dark: #232323;       /* Hintergrund */
-  --bg-card: #ffffff;       /* Kacheln Hintergrund */
+  --bg-white: #ffffff;       /* Kacheln Hintergrund */
   --text-main: #ffffff;     /* Text */
   --text-dark: #0e2431;     /* Kacheln */
+  --primary-pink: #E91E63; 
   --accent-pink: #FF1493;  /* Akzentfarbe */
+  --primary-pink-3: #F59DBA;
   
   --font-head: "Poppins", sans-serif;
   --font-body: "Source Sans 3", sans-serif;

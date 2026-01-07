@@ -2,11 +2,16 @@
 
 
 :root {
-  font-head: "Poppins", sans-serif;
-  font-body: "Source Sans 3", sans-serif;
-  background-color: var(--bg-dark);   
-
+  --bg-dark: #232323;   
+  --bg-white: #ffffff;      
+  --text-main: #ffffff;    
+  --text-dark: #0e2431;     
+  --primary-pink: #E91E63; 
+  --accent-pink: #FF1493;  
+  --primary-pink-3: #F59DBA;
   
+  --font-head: "Poppins", sans-serif;
+  --font-body: "Source Sans 3", sans-serif;
 }
 
 * {
@@ -24,8 +29,8 @@ body {
   max-width: 900px;
   margin: auto;
   padding: 20px;
-  border: 1px solid #ccc;
-  color: white
+  border: 1px solid var(--primary-pink-3);
+  color: var(--bg-white);
 }
 
 
@@ -47,15 +52,15 @@ body {
 .toolbar button {
   margin-left: 8px;
   padding: 5px 12px;
-  border: 1px solid #999;
-  background: #e91e63;
+  border: 1px solid var(--primary-pink-3);
+  background: var(--primary-pink);
   cursor: pointer;
-  color: white
+  color: var(--bg-white);
 }
 
 .toolbar .active {
-  background: #e91e63;
-  color:white
+  background: var(--primary-pink);
+  color: var(--bg-white);
 }
 
 
@@ -73,7 +78,7 @@ body {
 .gauge-circle {
   width: 120px;
   height: 120px;
-  border: 2px solid #e91e63;
+  border: 2px solid var(--primary-pink);
   border-radius: 50%;
   margin: 0 auto 10px;
 }
@@ -87,19 +92,19 @@ body {
 
 .card {
   flex: 1;
-  border: 1px solid #e91e63;
+  border: 1px solid var(--primary-pink);
   padding: 10px;
 }
 
 .chart-placeholder {
   height: 180px;
-  border: 1px dashed #e91e63;
+  border: 1px dashed var(--primary-pink);
   margin-top: 10px;
 }
 
 
 .table-section {
-  border: 1px solid #e91e63;
+  border: 1px solid var(--primary-pink);
   padding: 10px;
 }
 
@@ -107,17 +112,17 @@ table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
-  color: white;
+  color: var(--bg-white);
 }
 
 th, td {
-  border: 1px solid #e91e63;
+  border: 1px solid var(--primary-pink);
   padding: 8px;
   text-align: center;
 }
 
 th {
-  background: #e91e63;
+  background: var(--primary-pink);
 }
 
 
