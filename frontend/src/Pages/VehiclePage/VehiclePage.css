@@ -4,7 +4,8 @@
 :root {
   font-head: "Poppins", sans-serif;
   font-body: "Source Sans 3", sans-serif;
-  background-color: #232323
+  background-color: var(--bg-dark);   
+
   
 }
 
@@ -13,7 +14,7 @@
 }
 
 body {
-  background: white;
+  background: var(--bg-dark);
   padding: 20px;
 
 }
@@ -106,7 +107,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
-  color:
+  color: white;
 }
 
 th, td {
