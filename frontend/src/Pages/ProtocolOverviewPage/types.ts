@@ -2,7 +2,6 @@ export interface Protocol {
     data: ProtocolData,
     date: Date,
     user: User,
-    comment: string,
     id: number,
 }
 
