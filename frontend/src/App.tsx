@@ -8,8 +8,9 @@ import UserProfile from './Pages/ProfileEditPage/ProfileEditPage';
 import Dashboard from './Pages/DashboardPage/Dashboard';
 import ProtocolPage from './Pages/ProtocolPage/ProtocolPage';
 import Layout from './Layout';
+import VehiclePage from './Pages/VehiclePage/VehiclePage';
 
-const VehiclePage = () => <div><h1>Vehicle Page</h1></div>; //import wenn page da
+
 
 
 function App() {
