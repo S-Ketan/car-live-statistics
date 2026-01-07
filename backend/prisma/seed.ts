@@ -111,11 +111,36 @@ async function main() {
       prisma.protocol.create({
         data: {
           date: faker.date.recent(),
+          userId: faker.helpers.arrayElement(users.map(x => x.id)),
           data: {
-            note: faker.lorem.sentence(),
-            status: faker.helpers.arrayElement(["OK", "WARNUNG", "FEHLER"]),
-          } as any,
-          userId: user.id,
+            comment: faker.lorem.sentence(),
+            chapters: [
+              { name: faker.word.noun(), identifier: "1.1" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+              { name: faker.word.noun(), identifier: "12.34" },
+            ], data: [
+              { chapter: '1.1', type: 'text', name: 'auto vorhanden', value: 'i.o.' },
+              { chapter: '12.34', type: 'text', name: 'footitle', value: 'foobar123value' },
+              { chapter: '12.34', type: 'number', name: 'footitle', value: 42 },
+              { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: true },
+              { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: false },
+              { chapter: '12.34', type: 'number', name: 'footitle', value: undefined },
+            ]
+          }
         },
       })
     )

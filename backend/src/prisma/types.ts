@@ -3,6 +3,7 @@ export {};
 declare global {
   namespace PrismaJson {
     interface ProtocolData {
+      comment: string,
       data: TestPoint[];
       chapters: Chapter[];
     }

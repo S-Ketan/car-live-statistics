@@ -12,6 +12,7 @@ interface User {
 }
 
 interface ProtocolData {
+    comment: string,
     data: TestPoint[];
     chapters: Chapter[];
 }
