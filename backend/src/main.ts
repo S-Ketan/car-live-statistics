@@ -4,7 +4,7 @@ import { AppModule } from './app.module';
 import { Logger, ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { cors: true });
   if (process.env.SWAGGER) {
     Logger.log(`starting with swagger on localhost:${process.env.PORT}/swagger`)
     const config = new DocumentBuilder()
@@ -19,6 +19,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  app.enableCors();
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 bootstrap();

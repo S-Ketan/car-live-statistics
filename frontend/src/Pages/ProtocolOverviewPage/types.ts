@@ -1,7 +1,7 @@
 export interface Protocol {
     data: ProtocolData,
-    date: Date,
-    user: User,
+    date: string, // ISO time
+    User: User,
     id: number,
 }
 

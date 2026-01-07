@@ -2,47 +2,19 @@ import { useEffect, useState } from "react"
 import type { Protocol } from "../ProtocolOverviewPage/types";
 import { useParams } from "react-router";
 import './ProtocolPage.css';
+import { getProtocol } from "../../features/protocol/protocolApi";
 
 export default function ProtocolPage() {
     const params = useParams<'id'>();
     const [protocol, setProtocol] = useState<Protocol>();
-    const thing: Protocol = {
-        id: 42,
-        date: new Date(),
-        user: { name: "Tom", id: 42 },
-        data: {
-            comment: "foobar",
-            chapters: [
-                { name: "start", identifier: "1.1" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-                { name: "thingy", identifier: "12.34" },
-            ], data: [
-                { chapter: '1.1', type: 'text', name: 'auto vorhanden', value: 'i.o.' },
-                { chapter: '12.34', type: 'text', name: 'footitle', value: 'foobar123value' },
-                { chapter: '12.34', type: 'number', name: 'footitle', value: 42 },
-                { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: true },
-                { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: false },
-                { chapter: '12.34', type: 'number', name: 'footitle', value: undefined },
-            ]
-        }
-    };
+
     useEffect(() => {
-        setProtocol(thing)
-    }, [])
+        const controller = new AbortController()
+        getProtocol(25, controller)
+            .then(data => setProtocol(data));
+
+        return () => controller.abort()
+    }, []);
 
     if (!protocol) {
         return (
@@ -61,13 +33,13 @@ export default function ProtocolPage() {
                     Allgemein
                 </summary>
                 <div className="form-group">
-                    <label> Nutzer <input type="text" defaultValue={protocol.user.name} /> </label>
+                    <label> Nutzer <input type="text" defaultValue={protocol.User.name} /> </label>
                 </div>
                 <div className="form-group">
-                    <label> Datum <input type="text" defaultValue={protocol.date.toDateString()} /> </label>
+                    <label> Datum <input type="text" defaultValue={new Date(protocol.date).toDateString()} /> </label>
                 </div>
                 <div className="form-group comment-section">
-                    <label htmlFor="comment"> Kommentar </label> <textarea id="comment" defaultValue={protocol.comment} />
+                    <label htmlFor="comment"> Kommentar </label> <textarea id="comment" defaultValue={protocol.data.comment} />
                 </div>
             </details>
 
