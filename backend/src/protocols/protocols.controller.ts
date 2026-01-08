@@ -37,7 +37,7 @@ export class ProtocolsController {
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const res = await this.protocolsService.findOne(+id);
-
+    console.log(res)
     if (!res) {
       throw new HttpException('not found', HttpStatus.NOT_FOUND)
     }

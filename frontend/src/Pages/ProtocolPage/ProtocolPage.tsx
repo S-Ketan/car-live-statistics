@@ -6,15 +6,34 @@ import { getProtocol } from "../../features/protocol/protocolApi";
 
 export default function ProtocolPage() {
     const params = useParams<'id'>();
-    const [protocol, setProtocol] = useState<Protocol>();
+    const [protocol, setProtocol] = useState<Protocol | undefined>();
+    const [error, setError] = useState<string | undefined>('');
 
     useEffect(() => {
         const controller = new AbortController()
-        getProtocol(25, controller)
-            .then(data => setProtocol(data));
+        getProtocol(+params.id!, controller)
+            .then(data => {
+                setError(undefined);
+                setProtocol(data);
+            })
+            .catch(err => {
+                if (err.statusCode == 404) {
+                    setError('nicht gefunden');
+                } else {
+                    console.error(err)
+                    setError(JSON.stringify(err))
+                }
+            });
 
         return () => controller.abort()
-    }, []);
+    }, [params]);
+
+    if (error) {
+        return (<p>Fehler beim abrufen vom Protokoll #{params.id}:
+            <br />
+            {error}
+        </p>)
+    }
 
     if (!protocol) {
         return (
