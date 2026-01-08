@@ -3,6 +3,7 @@ import type { Protocol } from "../ProtocolOverviewPage/types";
 import { useParams } from "react-router";
 import './ProtocolPage.css';
 import { getProtocol } from "../../features/protocol/protocolApi";
+import { assertUnreachable } from "../../features/utils";
 
 export default function ProtocolPage() {
     const params = useParams<'id'>();
@@ -55,7 +56,7 @@ export default function ProtocolPage() {
                     <label> Nutzer <input type="text" defaultValue={protocol.User.name} /> </label>
                 </div>
                 <div className="form-group">
-                    <label> Datum <input type="text" defaultValue={new Date(protocol.date).toDateString()} /> </label>
+                    <label> Datum <input type="date" defaultValue={protocol.date.slice(0, 10)} /> </label>
                 </div>
                 <div className="form-group comment-section">
                     <label htmlFor="comment"> Kommentar </label> <textarea id="comment" defaultValue={protocol.data.comment} />
@@ -103,8 +104,4 @@ export default function ProtocolPage() {
             })}
         </div>
     )
-}
-
-function assertUnreachable(_: never): never {
-    throw new Error("Didn't expect to get here");
 }
