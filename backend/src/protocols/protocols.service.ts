@@ -14,11 +14,11 @@ export class ProtocolsService {
   }
 
   findAll() {
-    return this.prismaService.protocol.findMany({ include: { User: true } });
+    return this.prismaService.protocol.findMany({ include: { User: { select: { name: true } } } });
   }
 
   findOne(id: number) {
-    return this.prismaService.protocol.findUnique({ where: { id: id }, include: { User: true } });
+    return this.prismaService.protocol.findUnique({ where: { id: id }, include: { User: { select: { name: true } } } });
   }
 
   update(id: number, updateProtocolDto: UpdateProtocolDto) {
