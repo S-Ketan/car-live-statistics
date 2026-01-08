@@ -8,6 +8,9 @@ import {
   Delete,
   Copy,
   ParseIntPipe,
+  HttpException,
+  HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { ProtocolsService } from './protocols.service';
 import { CreateProtocolDto } from './dto/create-protocol.dto';
@@ -32,8 +35,12 @@ export class ProtocolsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.protocolsService.findOne(+id);
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    const res = await this.protocolsService.findOne(+id);
+
+    if (!res) {
+      throw new HttpException('not found', HttpStatus.NOT_FOUND)
+    }
   }
 
   @Patch(':id')

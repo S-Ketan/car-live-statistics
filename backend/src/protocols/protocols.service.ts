@@ -18,7 +18,7 @@ export class ProtocolsService {
   }
 
   findOne(id: number) {
-    return this.prismaService.protocol.findUniqueOrThrow({ where: { id: id }, include: { User: true } });
+    return this.prismaService.protocol.findUnique({ where: { id: id }, include: { User: true } });
   }
 
   update(id: number, updateProtocolDto: UpdateProtocolDto) {
@@ -52,7 +52,8 @@ export class ProtocolsService {
         }
       }
     });
-    this.prismaService.protocol.create({
+    old.data.comment += '_COPY'
+    return this.prismaService.protocol.create({
       data: {
         date: old.date,
         data: old.data,
