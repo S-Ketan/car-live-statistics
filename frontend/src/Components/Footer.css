@@ -1,1 +1,19 @@
-/* Footer styles */
+.footer {
+  width: 100%; /* Full width of viewport */
+  max-width: 100%; /* prevent shrinking */
+  background: var(--panel);
+  color: var(--text);
+  padding: 16px 40px;
+  text-align: center;
+  border-top: 1px solid var(--stroke);
+  box-sizing: border-box;
+}
+.footer a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  margin: 0 6px;
+}
+.footer a:hover {
+  text-decoration: underline;
+}

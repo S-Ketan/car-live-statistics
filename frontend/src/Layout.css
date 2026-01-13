@@ -1,15 +1,24 @@
 .layout {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100vw; /* Full viewport width */
 }
 
-.layout main {
-    flex: 1;
-    padding-top: 120px; /* Header height (100px) + spacing (20px) */
-    padding-bottom: 40px;
-}
-
+.layout header,
 .layout footer {
-    margin-top: auto;
+  width: 100%; /* Always full width */
+}
+
+.layout footer{
+    margin-top: 20px; /* Push footer to bottom */
+}
+.layout-main {
+  flex: 1;                /* Take remaining vertical space */
+  width: 100%;            /* Full width, independent of child */
+  display: flex;
+  justify-content: center; /* Center children horizontally */
+  padding-top: 120px;
+  padding-bottom: 40px;
+  box-sizing: border-box;
 }
