@@ -13,10 +13,6 @@ import LoginPage from './Pages/LoginRegister/LoginPage';
 import RegisterPage from './Pages/LoginRegister/RegisterPage';
 import { ContextProvider } from './Contexts/ContextProvider';
 
-
-
-
-
 function App() {
 
 
