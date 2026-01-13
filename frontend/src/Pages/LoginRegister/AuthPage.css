@@ -1,0 +1,104 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap");
+
+:root {
+  --bg: #232323;
+  --panel: #2b2b2f;
+  --panel-alt: #252529;
+  --stroke: #3a3a3f;
+  --text: #ffffff;
+  --accent: #e91e63;
+  --accent-strong: #f06694;
+  --radius: 18px;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.auth-page {
+  /* min-height: 100vh; */
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Source Sans 3", sans-serif;
+}
+
+.auth-page .auth-card {
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px;
+  width: 100%;
+  min-width: 600px;
+  /* max-width: 400px; */
+}
+
+.auth-page .section-title {
+  font-family: "Poppins", sans-serif;
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.auth-page .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-page .auth-form .form-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.auth-page .auth-form .form-group label {
+  font-size: 1.1rem;
+  color: #c9c9c9;
+}
+
+.auth-page .auth-form .form-group input {
+  background: var(--panel-alt);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 12px 120px;
+  color: var(--text);
+  font-size: 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-page .auth-form .form-group input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.25);
+}
+
+.auth-page .save-button {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--bg);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-page .save-button:hover {
+  filter: brightness(1.1);
+}
+
+.auth-page .auth-footer {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: #c9c9c9;
+}
+
+.auth-page .auth-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.auth-page .auth-footer a:hover {
+  text-decoration: underline;
+}
