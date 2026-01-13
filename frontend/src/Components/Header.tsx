@@ -1,9 +1,11 @@
 //import React from 'react'
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import './Header.css';
 import logo from '../assets/Logo-white-text.png';
+import { useStateContext } from '../Contexts/ContextProvider';
 const Header = () => {
+   const navigate = useNavigate();
   // State für das Menü: true = offen, false = zu
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -25,10 +27,16 @@ const Header = () => {
 
   // Funktion zum Logout
   const handleLogout = () => {
+    
     setDropdownOpen(false);
+    setUser(null);
+    navigate('/login');
     console.log('Logout clicked');
+    console.log(user);
+    
     // Add logout logic here
   };
+   const {user, setUser} = useStateContext();
   return (
     <div><nav>
       <div className="navbar">
@@ -49,7 +57,7 @@ const Header = () => {
           </div>
           <div className='user-section'>
             {/* User Avatar Icon */}
-            <Link
+           { user && <Link
               to="/profile-edit"
               className="logo"
               onClick={closeMenu}
@@ -58,10 +66,20 @@ const Header = () => {
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
               </svg>
-            </Link>
+            </Link>}
+            {!user &&<Link
+              to="/login"
+              className="logo"
+              onClick={closeMenu}
+            >
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </Link>}
             <div className="dropdown-container">
-              <button className="logged-in-button" onClick={toggleDropdown}>
-                Logged in: Engineer
+              <button className="logged-in-button" onClick={user ? toggleDropdown :()=>{navigate('/register')}} >
+                {user ?`Logged in: ${user}`:'Register'}
               </button>
               {dropdownOpen && (
                 <div className="dropdown-menu">
