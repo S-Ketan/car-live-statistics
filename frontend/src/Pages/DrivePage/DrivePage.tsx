@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./DrivePage.css";
 
-import logo from "../../assets/Logo-white-text.png";
+
 import defaultAvatar from "../../assets/RacerAvatar.webp";
 
 import {
