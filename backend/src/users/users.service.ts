@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -6,32 +6,36 @@ import { User } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
-  create(dto: CreateUserDto) {
-    return this.prisma.user.create({
-      data: {
-        name: dto.name,
-        email: dto.email,
-        password: Buffer.from(dto.password, 'utf-8'),
-        avatar: dto.avatar ? Buffer.from(dto.avatar, 'base64') : undefined,
-      },
-    });
-  }
+  // Create a user (store password as plain string)
+  async create(dto: CreateUserDto) {
+  return this.prisma.user.create({
+    data: {
+      name: dto.name,
+      email: dto.email,
+      password: Buffer.from(dto.password, 'utf-8'), // store as Buffer
+      avatar: dto.avatar ? Buffer.from(dto.avatar, 'base64') : undefined,
+    },
+  });
+}
 
+  // Get all users
   findAll() {
     return this.prisma.user.findMany({
       include: { role: true },
     });
   }
 
+  // Get one user by ID
   findOne(id: number) {
     return this.prisma.user.findUniqueOrThrow({
       where: { id },
       include: { role: true, drives: true },
-    })
+    });
   }
 
+  // Update a user
   update(id: number, dto: UpdateUserDto) {
     const data: Partial<User> = {
       name: dto.name,
@@ -39,43 +43,57 @@ export class UsersService {
     };
 
     if (dto.password) {
-      data.password = Buffer.from(dto.password, 'utf-8');
+      data.password = Buffer.from(dto.password, 'utf-8')// plain string
     }
+
     if (dto.avatar) {
       data.avatar = Buffer.from(dto.avatar, 'base64');
     }
 
     return this.prisma.user.update({
       where: { id },
-      data: data,
+      data,
     });
   }
 
+  // Delete a user
   remove(id: number) {
     return this.prisma.user.delete({ where: { id } });
   }
 
+  // Add a role
   async addRoleToUser(userId: number, roleId: number) {
     return this.prisma.user.update({
       where: { id: userId },
-      data: {
-        role: {
-          connect: { id: roleId },
-        },
-      },
+      data: { role: { connect: { id: roleId } } },
       include: { role: true },
     });
   }
 
+  // Remove a role
   async removeRoleFromUser(userId: number, roleId: number) {
     return this.prisma.user.update({
       where: { id: userId },
-      data: {
-        role: {
-          disconnect: { id: roleId },
-        },
-      },
+      data: { role: { disconnect: { id: roleId } } },
       include: { role: true },
     });
+  }
+
+  // Login method
+  async login(email: string, password: string) {
+    const user = await this.prisma.user.findFirst({ where: { email } });
+    if (!user) throw new UnauthorizedException('Invalid email or password');
+
+    // Convert stored Buffer to string - Prisma returns Uint8Array, not Buffer
+    const passwordBuffer = Buffer.from(user.password);
+    const storedPassword = passwordBuffer.toString('utf-8');
+
+    // Compare passwords
+    if (storedPassword !== password) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const { password: _ignored, ...safeUser } = user;
+    return safeUser;
   }
 }

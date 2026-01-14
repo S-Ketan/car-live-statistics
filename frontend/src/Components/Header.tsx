@@ -34,7 +34,7 @@ const Header = () => {
     console.log('Logout clicked');
     console.log(user);
     
-    // Add logout logic here
+
   };
    const {user, setUser} = useStateContext();
   return (
