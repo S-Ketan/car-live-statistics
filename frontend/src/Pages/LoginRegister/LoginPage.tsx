@@ -43,7 +43,7 @@ const LoginPage: React.FC = () => {
       return;
     }
     alert(`Welcome ${currentUser.name}`);
-    setUser(currentUser.name);
+    setUser(currentUser);
     navigate('/');
 
   }

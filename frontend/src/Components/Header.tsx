@@ -79,7 +79,7 @@ const Header = () => {
             </Link>}
             <div className="dropdown-container">
               <button className="logged-in-button" onClick={user ? toggleDropdown :()=>{navigate('/register')}} >
-                {user ?`Logged in: ${user}`:'Register'}
+                {user ?`Logged in: ${user.name}`:'Register'}
               </button>
               {dropdownOpen && (
                 <div className="dropdown-menu">
