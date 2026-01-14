@@ -8,6 +8,7 @@ import {
   Param,
   Body,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { VehicleService } from './vehicle.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
@@ -25,6 +26,15 @@ export class VehicleController {
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.vehicleService.findOne(id);
+  }
+
+  // Dashboard
+  @Get(':id/dashboard')
+  getDashboard(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('period') period: 'month' | 'year',
+  ) {
+    return this.vehicleService.getDashboard(id, period);
   }
 
   @Post()
