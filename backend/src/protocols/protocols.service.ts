@@ -14,7 +14,7 @@ export class ProtocolsService {
   }
 
   findAll() {
-    return this.prismaService.protocol.findMany({ include: { User: { select: { name: true } } }, orderBy: { date: 'desc' } });
+    return this.prismaService.protocol.findMany({ include: { User: { select: { name: true } } } });
   }
 
   findOne(id: number) {
