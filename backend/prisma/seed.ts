@@ -107,42 +107,46 @@ async function main() {
 
   // Protocols
   const protocols = await Promise.all(
-    users.map((user) =>
+    Array.from({length: 5}).map(() =>
       prisma.protocol.create({
+      data: {
+        date: faker.date.recent(),
+        userId: faker.helpers.arrayElement(users.map(x => x.id)),
         data: {
-          date: faker.date.recent(),
-          userId: faker.helpers.arrayElement(users.map(x => x.id)),
-          data: {
-            comment: faker.lorem.sentence(),
-            chapters: [
-              { name: faker.word.noun(), identifier: "1.1" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-              { name: faker.word.noun(), identifier: "12.34" },
-            ], data: [
-              { chapter: '1.1', type: 'text', name: 'auto vorhanden', value: 'i.o.' },
-              { chapter: '12.34', type: 'text', name: 'footitle', value: 'foobar123value' },
-              { chapter: '12.34', type: 'number', name: 'footitle', value: 42 },
-              { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: true },
-              { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: false },
-              { chapter: '12.34', type: 'number', name: 'footitle', value: undefined },
-            ]
-          }
-        },
-      })
+          comment: faker.lorem.sentence(),
+          chapters: [
+            { name: 'Mechanisch', identifier: "1.1" },
+            { name: 'Elektrisch', identifier: "2.1" },
+            { name: 'Fahrer', identifier: "3.1" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+            { name: faker.word.noun(), identifier: "12.34" },
+          ], data: [
+            { chapter: '1.1', type: 'text', name: 'auto vorhanden', value: 'i.o.' },
+            { chapter: '2.1', type: 'text', name: 'akku vorhanden', value: 'i.o.' },
+            { chapter: '3.1', type: 'number', name: 'Fahrer nüchtern', value: 0.0 },
+            { chapter: '12.34', type: 'text', name: 'footitle', value: 'foobar123value' },
+            { chapter: '12.34', type: 'number', name: 'footitle', value: 42 },
+            { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: true },
+            { chapter: '12.34', type: 'checkBox', name: 'footitle', checked: false },
+            { chapter: '12.34', type: 'number', name: 'footitle', value: undefined },
+          ]
+        }
+      },
+    })
     )
   );
 

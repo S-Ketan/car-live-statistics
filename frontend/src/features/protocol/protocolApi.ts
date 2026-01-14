@@ -4,7 +4,7 @@ import { API_URL } from "../utils";
 
 export async function getProtocol(id: number, controller?: AbortController): Promise<Protocol | undefined> {
     try {
-        const res = await fetch(API_URL + 'protocols/' + id, { signal: controller?.signal })
+        const res = await fetch(API_URL + '/protocols/' + id, { signal: controller?.signal })
         if (!res.ok) {
             throw await res.json()
         }
@@ -20,7 +20,7 @@ export async function getProtocol(id: number, controller?: AbortController): Pro
 
 export async function getProtocols(controller?: AbortController): Promise<Protocol[]> {
     try {
-        const res = await fetch(API_URL + 'protocols', { signal: controller?.signal })
+        const res = await fetch(API_URL + '/protocols', { signal: controller?.signal })
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -33,7 +33,7 @@ export async function getProtocols(controller?: AbortController): Promise<Protoc
 
 export async function createProtocol(protocol: Protocol, controller?: AbortController): Promise<Protocol | undefined> {
     try {
-        const res = await fetch(API_URL + 'protocols', { signal: controller?.signal, method: 'POST', body: JSON.stringify(protocol) })
+        const res = await fetch(API_URL + '/protocols', { signal: controller?.signal, method: 'POST', body: JSON.stringify(protocol) })
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -46,7 +46,7 @@ export async function createProtocol(protocol: Protocol, controller?: AbortContr
 
 export async function updateProtocol(protocol: Protocol, controller?: AbortController): Promise<Protocol | undefined> {
     try {
-        const res = await fetch(API_URL + 'protocols/' + protocol.id, { signal: controller?.signal, method: 'POST', body: JSON.stringify(protocol) })
+        const res = await fetch(API_URL + '/protocols/' + protocol.id, { signal: controller?.signal, method: 'POST', body: JSON.stringify(protocol) })
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -59,7 +59,7 @@ export async function updateProtocol(protocol: Protocol, controller?: AbortContr
 
 export async function duplicateProtocol(id: number, controller?: AbortController): Promise<Protocol | undefined> {
     try {
-        const res = await fetch(API_URL + 'protocols/' + id, { signal: controller?.signal, method: 'COPY' })
+        const res = await fetch(API_URL + '/protocols/' + id, { signal: controller?.signal, method: 'COPY' })
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -72,7 +72,7 @@ export async function duplicateProtocol(id: number, controller?: AbortController
 
 export async function deleteProtocol(id: number, controller?: AbortController): Promise<void> {
     try {
-        await fetch(API_URL + 'protocols/' + id, { signal: controller?.signal, method: 'DELETE' });
+        await fetch(API_URL + '/protocols/' + id, { signal: controller?.signal, method: 'DELETE' });
         return;
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
