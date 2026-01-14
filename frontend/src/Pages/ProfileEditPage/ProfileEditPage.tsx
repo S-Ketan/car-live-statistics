@@ -18,7 +18,7 @@ const UserProfile: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string>(avatar);
+  const [avatarPreview, setAvatarPreview] = useState<any>(null);
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -200,7 +200,7 @@ const UserProfile: React.FC = () => {
           <h3 className="section-subtitle">General Information</h3>
           <div className="info-grid">
             <div className="profile-picture-area">
-              <img className="profile-picture-circle" src={avatarPreview} alt="Profile avatar" />
+              <img className="profile-picture-circle" src={avatarPreview ? avatarPreview : avatar} alt="Profile avatar" />
               {editing && (
                 <div style={{ display: 'flex', gap: '8px', flexDirection: 'column', alignItems: 'center' }}>
                   <label className="change-pic-button" style={{ cursor: 'pointer' }}>
