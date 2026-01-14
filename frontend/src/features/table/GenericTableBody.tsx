@@ -1,16 +1,12 @@
-import type { ColumnDefinition } from "./ProtocolTable";
+import type { ColumnDefinition, withId } from "./GenericTable";
 
-
-export interface withId {
-    id: string | number;
-}
 
 interface Props<T> {
     data: T[];
     columns: ColumnDefinition<T>[];
 }
 
-export function ProtocolTableBody<T extends withId>({ data, columns }: Props<T>) {
+export function GenericTableBody<T extends withId>({ data, columns }: Props<T>) {
     return (
         <tbody>
             {

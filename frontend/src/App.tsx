@@ -1,5 +1,5 @@
 
-import { Routes, Route, } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import './App.css';
 
 import DrivePage from './Pages/DrivePage/DrivePage';
@@ -12,26 +12,85 @@ import VehiclePage from './Pages/VehiclePage/VehiclePage';
 import LoginPage from './Pages/LoginRegister/LoginPage';
 import RegisterPage from './Pages/LoginRegister/RegisterPage';
 import { ContextProvider } from './Contexts/ContextProvider';
+import { ProtectedRoute } from './Components/ProtectedRoute';
+import { useStateContext } from './Contexts/ContextProvider';
+
+function AppContent() {
+  const { isLoading } = useStateContext();
+
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="loading-container" style={{ padding: '2rem', textAlign: 'center' }}>
+          <p>Loading...</p>
+        </div>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/drive"
+          element={
+            <ProtectedRoute>
+              <DrivePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/protocol"
+          element={
+            <ProtectedRoute>
+              <ProtocolOverviewPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/protocol/:id"
+          element={
+            <ProtectedRoute>
+              <ProtocolPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/vehicle"
+          element={
+            <ProtectedRoute>
+              <VehiclePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile-edit"
+          element={
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </Layout>
+  );
+}
 
 function App() {
-
-
   return (
     <div className="App">
       <ContextProvider>
-
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/drive" element={<DrivePage />} />
-            <Route path="/protocol" element={<ProtocolOverviewPage />} />
-            <Route path="/protocol/:id" element={<ProtocolPage />} />
-            <Route path="/vehicle" element={<VehiclePage />} />
-            <Route path="/profile-edit" element={<UserProfile />} />
-            <Route path='/login' element={<LoginPage />} />
-            <Route path='/register' element={<RegisterPage />} />
-          </Routes>
-        </Layout>
+        <AppContent />
       </ContextProvider>
     </div>
   );

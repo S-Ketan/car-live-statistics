@@ -1,15 +1,56 @@
 import React, { useState } from 'react';
 import './AuthPage.css';
+import { useNavigate } from 'react-router-dom';
+import { useStateContext } from '../../Contexts/ContextProvider';
+import { API_URL } from "../../features/utils";
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const navigate = useNavigate();
+  const { setUser, setToken } = useStateContext();
 
-  const handleLogin = (e: React.FormEvent) => {
+
+  const loginUserApi = async (email: string, password: string): Promise<any | null> => {
+    try {
+      const response = await fetch(`${API_URL}/users/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Login error:', error);
+      return null;
+    }
+  }
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Logging in with:', email, password);
-    // Add login logic here (API call, validation, etc.)
-  };
+    const response = await loginUserApi(email, password);
+
+    if (!response || !response.access_token) {
+      alert('Invalid email or password');
+      return;
+    }
+
+    alert(`Welcome ${response.user.name}`);
+    setUser(response.user);
+    setToken(response.access_token);
+    navigate('/');
+  }
+
 
   return (
     <div className="auth-page">

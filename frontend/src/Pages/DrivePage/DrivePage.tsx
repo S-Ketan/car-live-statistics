@@ -17,7 +17,7 @@ import {
 type Unit = "kmh" | "mph";
 const kmhToMph = (v: number) => v * 0.621371;
 
-const API = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000";
+import { API_URL as API } from "../../features/utils";
 const USER_ID = import.meta.env.VITE_USER_ID ?? "1";
 
 type Vehicle = { id: number; name: string };
@@ -167,49 +167,49 @@ export default function DrivePage() {
 
   // Load measurements for selected drive
   useEffect(() => {
-  if (!vehicleId) {
-    setPoints([]);
-    return;
-  }
-
-  (async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      // 1) get sensors for vehicle
-      const sRes = await fetch(`${API}/sensors?vehicleId=${vehicleId}`);
-      if (!sRes.ok) throw new Error(`GET /sensors failed: ${sRes.status}`);
-      const sensors = await sRes.json(); // [{id,name,unit,...}]
-
-      // 2) fetch measurements per sensor
-      const qs = new URLSearchParams({ from, to });
-      const all = await Promise.all(
-        sensors.map(async (s: any) => {
-          const r = await fetch(`${API}/measurements/sensor/${s.id}?${qs.toString()}`);
-          if (!r.ok) throw new Error(`GET /measurements/sensor/${s.id} failed: ${r.status}`);
-          const rows = await r.json();
-          return rows.map((m: any, idx: number) => {
-            // attach sensor info so extractor can map it
-            const sid = m.sensorId ?? m.sensor?.id;
-            if (sid === 1) return { 10:20, rpm: 2000 };
-            if (sid === 2) return { 8:20, speed: 48 };
-
-            m.sensor = { name: s.name || `sensor-${s.id}` };
-            return extractPartial(m, idx);
-          });
-        })
-      );
-
-      const merged = mergeByTime(all.flat());
-      setPoints(merged);
-    } catch (e: any) {
-      setError(e?.message ?? "Failed to load measurements by sensors");
+    if (!vehicleId) {
       setPoints([]);
-    } finally {
-      setLoading(false);
+      return;
     }
-  })();
-}, [vehicleId, from, to]);
+
+    (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        // 1) get sensors for vehicle
+        const sRes = await fetch(`${API}/sensors?vehicleId=${vehicleId}`);
+        if (!sRes.ok) throw new Error(`GET /sensors failed: ${sRes.status}`);
+        const sensors = await sRes.json(); // [{id,name,unit,...}]
+
+        // 2) fetch measurements per sensor
+        const qs = new URLSearchParams({ from, to });
+        const all = await Promise.all(
+          sensors.map(async (s: any) => {
+            const r = await fetch(`${API}/measurements/sensor/${s.id}?${qs.toString()}`);
+            if (!r.ok) throw new Error(`GET /measurements/sensor/${s.id} failed: ${r.status}`);
+            const rows = await r.json();
+            return rows.map((m: any, idx: number) => {
+              // attach sensor info so extractor can map it
+              const sid = m.sensorId ?? m.sensor?.id;
+              if (sid === 1) return { 10: 20, rpm: 2000 };
+              if (sid === 2) return { 8: 20, speed: 48 };
+
+              m.sensor = { name: s.name || `sensor-${s.id}` };
+              return extractPartial(m, idx);
+            });
+          })
+        );
+
+        const merged = mergeByTime(all.flat());
+        setPoints(merged);
+      } catch (e: any) {
+        setError(e?.message ?? "Failed to load measurements by sensors");
+        setPoints([]);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [vehicleId, from, to]);
 
 
   // Chart series
@@ -238,7 +238,7 @@ export default function DrivePage() {
           </div>
 
           <div className="drive-brand">
-            
+
           </div>
 
           <div className="drive-controls">

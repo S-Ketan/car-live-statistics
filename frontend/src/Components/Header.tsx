@@ -27,16 +27,12 @@ const Header = () => {
 
   // Funktion zum Logout
   const handleLogout = () => {
-    
+    logout();
     setDropdownOpen(false);
-    setUser(null);
     navigate('/login');
-    console.log('Logout clicked');
-    console.log(user);
-    
-    // Add logout logic here
   };
-   const {user, setUser} = useStateContext();
+  
+  const { user, logout } = useStateContext();
   return (
     <div><nav>
       <div className="navbar">
@@ -79,7 +75,7 @@ const Header = () => {
             </Link>}
             <div className="dropdown-container">
               <button className="logged-in-button" onClick={user ? toggleDropdown :()=>{navigate('/register')}} >
-                {user ?`Logged in: ${user}`:'Register'}
+                {user ?`Logged in: ${user.name}`:'Register'}
               </button>
               {dropdownOpen && (
                 <div className="dropdown-menu">
