@@ -1,3 +1,16 @@
+
+
+.drive-input{
+  background: #1b1b1b;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: #eaeaea;
+  outline: none;
+  min-width: 220px;
+}
+
+
 .drive-page {
   min-height: 100vh;
   background: #111;
