@@ -1,4 +1,3 @@
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
@@ -50,6 +49,33 @@ export class VehicleService {
   remove(id: number) {
     return this.prisma.vehicle.delete({
       where: { id },
+    });
+  }
+
+  // neue Daten
+  async getDashboard(vehicleId: number, period: 'month' | 'year') {
+    const now = new Date();
+    const from = new Date();
+
+    if (period === 'month') {
+      from.setMonth(now.getMonth() - 1);
+    } else {
+      from.setFullYear(now.getFullYear() - 1);
+    }
+
+    return this.prisma.measurement.findMany({
+      where: {
+        date: { gte: from },
+        sensor: {
+          vehicleId,
+        },
+      },
+      include: {
+        sensor: true,
+      },
+      orderBy: {
+        date: 'asc',
+      },
     });
   }
 }

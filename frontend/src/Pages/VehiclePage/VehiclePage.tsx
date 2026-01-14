@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
 import "./VehiclePage.css";
+import { useVehicleDashboard } from "../useVehicleDashboard/useVehicleDashboard";
 
 
 interface GaugeProps {
   label: string;
-  value?: number; 
+  value?: number;
 }
-
-
 
 const Gauge: React.FC<GaugeProps> = ({ label, value = 0 }) => {
   const [progress, setProgress] = useState(0);
@@ -28,19 +27,13 @@ const Gauge: React.FC<GaugeProps> = ({ label, value = 0 }) => {
 
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progress / 100) * circumference;
+  const strokeDashoffset =
+    circumference - (progress / 100) * circumference;
 
   return (
     <div className="gauge">
       <svg width={120} height={120}>
-        <circle
-          cx={60}
-          cy={60}
-          r={radius}
-          stroke="#555"
-          strokeWidth={8}
-          fill="none"
-        />
+        <circle cx={60} cy={60} r={radius} stroke="#555" strokeWidth={8} fill="none" />
         <circle
           cx={60}
           cy={60}
@@ -54,101 +47,62 @@ const Gauge: React.FC<GaugeProps> = ({ label, value = 0 }) => {
           transform="rotate(-90 60 60)"
         />
       </svg>
-      <p>{label} {value ? `(${value}%)` : ""}</p>
+      <p>{label} ({value.toFixed(1)}%)</p>
     </div>
   );
 };
 
 
-interface TableRow {
-  date: string;
-  tireWear: string;
-  battery: string;
-  remainingLife: string;
-}
-
 const VehiclePage: React.FC = () => {
   const [period, setPeriod] = useState<"Monat" | "Jahr">("Monat");
 
-  const tableData: TableRow[] = [
-    { date: "03.01.2023", tireWear: "56,5 %", battery: "79,0 %", remainingLife: "83,1 %" },
-    { date: "15.01.2023", tireWear: "58,0 %", battery: "76,0 %", remainingLife: "79,9 %" },
-  ];
-
-  const handleExport = () => {
-    console.log("Export clicked!");
-  };
+  const {
+    tireWear,
+    battery,
+    remainingLife,
+    loading,
+    error,
+  } = useVehicleDashboard(
+    1, // Braucht noch Authentication
+    period === "Monat" ? "month" : "year"
+  );
 
   return (
     <div className="app">
-      {/* Header */}
       <header className="header">
         <h1>Vehicle Performance Monitor</h1>
         <div className="user-icon">👤</div>
       </header>
 
-      {/* Toolbar */}
       <div className="toolbar">
         <span>Zeitraum</span>
-        <button
-          className={period === "Monat" ? "active" : ""}
-          onClick={() => setPeriod("Monat")}
-        >
+        <button className={period === "Monat" ? "active" : ""} onClick={() => setPeriod("Monat")}>
           Monat
         </button>
-        <button
-          className={period === "Jahr" ? "active" : ""}
-          onClick={() => setPeriod("Jahr")}
-        >
+        <button className={period === "Jahr" ? "active" : ""} onClick={() => setPeriod("Jahr")}>
           Jahr
         </button>
       </div>
 
-      {/* Gauges */}
-      <section className="gauges">
-        <Gauge label="Reifenabnutzung" value={56} />
-        <Gauge label="Ladezustand" value={62} />
-        <Gauge label="Restlebensdauer" value={64} />
-      </section>
+      {loading && <p>Lade Daten…</p>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
 
-      {/* Charts */}
+      {!loading && (
+        <section className="gauges">
+          <Gauge label="Reifenabnutzung" value={tireWear.at(-1)?.value ?? 0} />
+          <Gauge label="Ladezustand" value={battery.at(-1)?.value ?? 0} />
+          <Gauge label="Restlebensdauer" value={remainingLife.at(-1)?.value ?? 0} />
+        </section>
+      )}
+
       <section className="charts">
         <div className="card">
           <h3>Reifenanalyse</h3>
-          <div className="chart-placeholder"></div>
+          <div className="chart-placeholder">{tireWear.length} Messwerte</div>
         </div>
         <div className="card">
           <h3>Batterieanalyse</h3>
-          <div className="chart-placeholder"></div>
-        </div>
-      </section>
-
-      {/* Table */}
-      <section className="table-section">
-        <h3>Messwerte-Langzeitverlauf</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Datum</th>
-              <th>Reifenabnutzung</th>
-              <th>Ladezustand</th>
-              <th>Restlebensdauer</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tableData.map((row, index) => (
-              <tr key={index}>
-                <td>{row.date}</td>
-                <td>{row.tireWear}</td>
-                <td>{row.battery}</td>
-                <td>{row.remainingLife}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <div className="actions">
-          <button onClick={handleExport}>Export</button>
+          <div className="chart-placeholder">{battery.length} Messwerte</div>
         </div>
       </section>
     </div>

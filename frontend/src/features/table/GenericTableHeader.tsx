@@ -15,6 +15,7 @@ export function GenericTableHeader<T>({ columns, onSort, sort }: Props<T>) {
                         <th
                             onClick={() => onSort(col.header)}
                             style={{ cursor: "pointer" }}
+                            key={col.header}
                         >
                             {sort?.column === col.header ? (
                                 <span>{sort.direction === 'asc' ? '▲' : '▼'}</span>
