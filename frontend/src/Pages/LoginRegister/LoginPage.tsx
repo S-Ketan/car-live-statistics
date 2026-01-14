@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import './AuthPage.css';
 import { useNavigate } from 'react-router-dom';
 import { useStateContext } from '../../Contexts/ContextProvider';
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../features/utils";
+
 interface User {
   id: number;
   name: string;
@@ -23,7 +24,7 @@ const LoginPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      
+
       if (!response.ok) {
         return null;
       }

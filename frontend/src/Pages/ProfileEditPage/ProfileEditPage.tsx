@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import avatar from '../../assets/DefaultAvatar.webp';
 import './ProfileEditPage.css';
 import { useStateContext } from '../../Contexts/ContextProvider';
+
 import {
   getUserData,
   updateUserProfile,
@@ -9,6 +10,8 @@ import {
   fileToBase64,
   avatarBufferToDataUrl,
 } from '../../features/users/usersApi';
+
+import { API_URL } from "../../features/utils";
 
 interface UserData {
   id: number;
@@ -42,7 +45,7 @@ const UserProfile: React.FC = () => {
       setUserData(data);
       setName(data.name);
       setEmail(data.email);
-      
+
       // Properly handle avatar - check if avatar exists and convert from Bytes
       if (data.avatar) {
         try {
@@ -72,7 +75,7 @@ const UserProfile: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!user?.id) {
       alert('User not logged in');
       return;
@@ -101,8 +104,14 @@ const UserProfile: React.FC = () => {
         updateData.avatar = null;
       }
 
-      await updateUserProfile(user.id, updateData, token);
-      
+      const response = await fetch(`${API_URL}/users/${user.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updateData),
+      });
+
+      if (!response.ok) throw new Error('Failed to update profile');
+
       alert('Profile updated successfully!');
       setEditing(false);
       setPassword('');
@@ -185,16 +194,16 @@ const UserProfile: React.FC = () => {
                 <div style={{ display: 'flex', gap: '8px', flexDirection: 'column', alignItems: 'center' }}>
                   <label className="change-pic-button" style={{ cursor: 'pointer' }}>
                     Change Profile Picture
-                    <input 
-                      type="file" 
-                      accept="image/*" 
-                      onChange={handleAvatarChange} 
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
                       style={{ display: 'none' }}
                     />
                   </label>
-                  <button 
+                  <button
                     type="button"
-                    className="cancel-button" 
+                    className="cancel-button"
                     onClick={handleRemoveAvatar}
                     style={{ padding: '8px 16px', fontSize: '14px' }}
                   >
@@ -251,7 +260,7 @@ const UserProfile: React.FC = () => {
         {editing && <section className="danger-section">
           <h3 className="section-subtitle" style={{ color: '#d32f2f' }}>Danger Zone</h3>
           <p style={{ marginBottom: '16px', color: '#666' }}>Permanently delete your account and all associated data.</p>
-          <button 
+          <button
             type="button"
             className="delete-button"
             onClick={handleDeleteAccount}
