@@ -2,8 +2,13 @@ import React, { useState, useEffect } from 'react';
 import avatar from '../../assets/DefaultAvatar.webp';
 import './ProfileEditPage.css';
 import { useStateContext } from '../../Contexts/ContextProvider';
-
-const API_URL = import.meta.env.VITE_API_URL;
+import {
+  getUserData,
+  updateUserProfile,
+  deleteUserAccount,
+  fileToBase64,
+  avatarBufferToDataUrl,
+} from '../../features/users/usersApi';
 
 interface UserData {
   id: number;
@@ -13,7 +18,7 @@ interface UserData {
 }
 
 const UserProfile: React.FC = () => {
-  const { user } = useStateContext();
+  const { user, token, logout } = useStateContext();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -33,9 +38,7 @@ const UserProfile: React.FC = () => {
 
   const fetchUserData = async (userId: number) => {
     try {
-      const response = await fetch(`${API_URL}/users/${userId}`);
-      if (!response.ok) throw new Error('Failed to fetch user data');
-      const data = await response.json();
+      const data = await getUserData(userId, token);
       setUserData(data);
       setName(data.name);
       setEmail(data.email);
@@ -43,10 +46,7 @@ const UserProfile: React.FC = () => {
       // Properly handle avatar - check if avatar exists and convert from Bytes
       if (data.avatar) {
         try {
-          const uint8Array = new Uint8Array(data.avatar.data || data.avatar);
-          const binaryString = String.fromCharCode(...uint8Array);
-          const base64 = btoa(binaryString);
-          setAvatarPreview(`data:image/png;base64,${base64}`);
+          setAvatarPreview(avatarBufferToDataUrl(data.avatar));
         } catch (e) {
           setAvatarPreview(avatar);
         }
@@ -101,35 +101,20 @@ const UserProfile: React.FC = () => {
         updateData.avatar = null;
       }
 
-      const response = await fetch(`${API_URL}/users/${user.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updateData),
-      });
-
-      if (!response.ok) throw new Error('Failed to update profile');
+      await updateUserProfile(user.id, updateData, token);
       
       alert('Profile updated successfully!');
       setEditing(false);
       setPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setAvatarFile(null); // Clear the avatar file state
-      setAvatarPreview(avatar); // Reset preview temporarily
-      await new Promise(resolve => setTimeout(resolve, 100)); // Small delay before refetch
+      setAvatarFile(null);
+      setAvatarPreview(avatar);
+      await new Promise(resolve => setTimeout(resolve, 100));
       await fetchUserData(user.id);
     } catch (error) {
       alert('Failed to update profile');
     }
-  };
-
-  const fileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
   };
 
   const handleCancel = () => {
@@ -142,7 +127,7 @@ const UserProfile: React.FC = () => {
       setName(userData.name);
       setEmail(userData.email);
       if (userData.avatar) {
-        setAvatarPreview(`data:image/png;base64,${btoa(String.fromCharCode(...new Uint8Array((userData.avatar as any).data)))}`);
+        setAvatarPreview(avatarBufferToDataUrl(userData.avatar));
       } else {
         setAvatarPreview(avatar);
       }
@@ -171,15 +156,10 @@ const UserProfile: React.FC = () => {
     if (!confirmed) return;
 
     try {
-      const response = await fetch(`${API_URL}/users/${user.id}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      if (!response.ok) throw new Error('Failed to delete account');
+      await deleteUserAccount(user.id, token);
 
       alert('Account deleted successfully');
-      // Redirect to login or home page
+      logout();
       window.location.href = '/login';
     } catch (error) {
       alert('Failed to delete account');
