@@ -27,16 +27,12 @@ const Header = () => {
 
   // Funktion zum Logout
   const handleLogout = () => {
-    
+    logout();
     setDropdownOpen(false);
-    setUser(null);
     navigate('/login');
-    console.log('Logout clicked');
-    console.log(user);
-    
-
   };
-   const {user, setUser} = useStateContext();
+  
+  const { user, logout } = useStateContext();
   return (
     <div><nav>
       <div className="navbar">

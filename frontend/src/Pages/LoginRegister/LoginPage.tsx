@@ -13,7 +13,7 @@ const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
-  const { setUser } = useStateContext();
+  const { setUser, setToken } = useStateContext();
 
 
   const loginUserApi = async (email: string, password: string): Promise<any | null> => {
@@ -34,18 +34,20 @@ const LoginPage: React.FC = () => {
       return null;
     }
   }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const currentUser = await loginUserApi(email, password);
+    const response = await loginUserApi(email, password);
 
-    if (!currentUser) {
+    if (!response || !response.access_token) {
       alert('Invalid email or password');
       return;
     }
-    alert(`Welcome ${currentUser.name}`);
-    setUser(currentUser);
-    navigate('/');
 
+    alert(`Welcome ${response.user.name}`);
+    setUser(response.user);
+    setToken(response.access_token);
+    navigate('/');
   }
 
 

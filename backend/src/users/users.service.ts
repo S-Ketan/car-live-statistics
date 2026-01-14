@@ -84,9 +84,18 @@ export class UsersService {
     const user = await this.prisma.user.findFirst({ where: { email } });
     if (!user) throw new UnauthorizedException('Invalid email or password');
 
-    // Convert stored Buffer to string - Prisma returns Uint8Array, not Buffer
-    const passwordBuffer = Buffer.from(user.password);
-    const storedPassword = passwordBuffer.toString('utf-8');
+    // Convert stored Buffer/Uint8Array to string
+    let storedPassword: string;
+    const passwordData = user.password as any;
+    if (passwordData instanceof Uint8Array) {
+      storedPassword = Buffer.from(passwordData).toString('utf-8');
+    } else if (Buffer.isBuffer(passwordData)) {
+      storedPassword = passwordData.toString('utf-8');
+    } else if (typeof passwordData === 'string') {
+      storedPassword = passwordData;
+    } else {
+      storedPassword = String(passwordData);
+    }
 
     // Compare passwords
     if (storedPassword !== password) {
