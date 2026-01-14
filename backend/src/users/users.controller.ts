@@ -5,12 +5,18 @@ import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) { }
 
   @Post()
   create(@Body() dto: CreateUserDto) {
     return this.usersService.create(dto);
   }
+  @Post('login')
+  login(@Body() body: { email: string; password: string }) {
+    const { email, password } = body;
+    return this.usersService.login(email, password);
+  }
+
 
   @Get()
   findAll() {
@@ -41,4 +47,5 @@ export class UsersController {
   removeRole(@Param('userId', ParseIntPipe) userId: number, @Param('roleId', ParseIntPipe) roleId: number) {
     return this.usersService.removeRoleFromUser(userId, roleId);
   }
+
 }

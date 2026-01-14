@@ -16,7 +16,7 @@ interface ContextProviderProps {
 }
 
 export const ContextProvider = ({ children }: ContextProviderProps) => {
-    const [user, setUser] = useState('pj'); // Example user state
+    const [user, setUser] = useState(null); // Example user state
     
     
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AuthPage.css';
 
-const API_URL = import.meta.env.VITE_API_URL; // VITE_ prefix required
+const API_URL = import.meta.env.VITE_API_URL; 
 
 interface User {
   name: string;
