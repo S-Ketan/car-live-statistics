@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./DrivePage.css";
 
-
+import Lapmap from "../../assets/NurburgringGP.webp";
 import defaultAvatar from "../../assets/RacerAvatar.webp";
 
 import {
@@ -299,17 +299,26 @@ export default function DrivePage() {
 
         <div className="drive-grid">
           <section className="drive-metrics">
-            <h3>Live Metrics</h3>
-            <ul>
-              <li>Points loaded: {points.length}</li>
-              <li>Average RPM : {Math.round(rpmData.at(-1)?.rpm ?? 0)}</li>
-              <li>Average Speed : {Math.round(speedData.at(-1)?.speed ?? 0)} {unit}</li>
-              <li>Gas Verbrauch: {gasData.at(-1)?.gas ?? 0} L/100km</li>
-              <li>Brake Loss: {Math.round(brakeData.at(-1)?.brake ?? 0)}%</li>
-              <li>Conditions: Wolkig</li>
-              <li>Track: Nürburgring</li>
-            </ul>
-          </section>
+  <h3>Live Metrics</h3>
+
+  <div className="drive-metrics-body">
+    <ul className="drive-metrics-list">
+      <li>Points loaded: {points.length}</li>
+      <li>Average RPM : {Math.round(rpmData.at(-1)?.rpm ?? 0)}</li>
+      <li>Average Speed : {Math.round(speedData.at(-1)?.speed ?? 0)} {unit}</li>
+      <li>Gas Verbrauch: {gasData.at(-1)?.gas ?? 0} L/100km</li>
+      <li>Brake Loss: {Math.round(brakeData.at(-1)?.brake ?? 0)}%</li>
+      <li>Conditions: Wolkig</li>
+      <li>Track: Nürburgring</li>
+    </ul>
+
+    <div className="metrics-image">
+      <img src={Lapmap} alt="Track preview" />
+    </div>
+  </div>
+</section>
+
+
 
           <section className="drive-charts">
             <ChartCard title="RPM">

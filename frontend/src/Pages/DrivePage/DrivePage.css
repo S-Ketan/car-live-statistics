@@ -1,3 +1,36 @@
+.drive-metrics-body{
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+}
+
+.drive-metrics-list{
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.metrics-image{
+  width: 100%;
+  height: 240px;          /* this is the missing piece most of the time */
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px dashed rgba(255,255,255,0.25);
+}
+
+.metrics-image img{
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.metrics-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.95;
+}
 
 
 .drive-input{
