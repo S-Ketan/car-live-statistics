@@ -2,6 +2,7 @@
 import { PrismaClient } from "@prisma/client";
 import { faker } from "@faker-js/faker";
 import dotenv from "dotenv";
+import * as bcrypt from "bcrypt";
 dotenv.config();
 
 const prisma = new PrismaClient();
@@ -20,20 +21,23 @@ async function main() {
 
   // Users
   const users = await Promise.all(
-    Array.from({ length: 5 }).map(() =>
-      prisma.user.create({
+    Array.from({ length: 5 }).map(async () => {
+      const plainPassword = faker.internet.password();
+      const hashedPassword = await bcrypt.hash(plainPassword, 10);
+      
+      return prisma.user.create({
         data: {
           name: faker.person.fullName(),
           email: faker.internet.email(),
-          password: Buffer.from(faker.internet.password()),
+          password: Buffer.from(hashedPassword),
           role: {
             connect: [
               roleList[Math.floor(Math.random() * roleList.length)] // random Rolle
             ]
           }
         }
-      })
-    )
+      });
+    })
   );
 
   // Vehicles

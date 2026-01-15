@@ -25,12 +25,17 @@ const RegisterPage: React.FC = () => {
       });
 
       if (!response.ok) {
+        if (response.status === 409) {
+          // Conflict - email already exists
+          alert("This email is already taken. Please use a different email.");
+          return null;
+        }
         const errorText = await response.text();
         throw new Error(`Error creating user: ${response.status} - ${errorText}`);
       }
 
       const data = await response.json();
-      console.log("User created:", data);
+      // console.log("User created:", data);
       return data;
 
     } catch (error) {

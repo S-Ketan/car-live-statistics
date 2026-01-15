@@ -1,24 +1,39 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) { }
 
-  // Create a user (store password as plain string)
+  // Create a user with hashed password
   async create(dto: CreateUserDto) {
-  return this.prisma.user.create({
-    data: {
-      name: dto.name,
-      email: dto.email,
-      password: Buffer.from(dto.password, 'utf-8'), // store as Buffer
-      avatar: dto.avatar ? Buffer.from(dto.avatar, 'base64') : undefined,
-    },
-  });
-}
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(dto.password, saltRounds);
+    
+    try {
+      return await this.prisma.user.create({
+        data: {
+          name: dto.name,
+          email: dto.email,
+          password: Buffer.from(hashedPassword, 'utf-8'),
+          avatar: dto.avatar ? Buffer.from(dto.avatar, 'base64') : undefined,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        // P2002 is the error code for unique constraint violation
+        if (error.code === 'P2002') {
+          throw new ConflictException('Email already exists');
+        }
+      }
+      throw error;
+    }
+  }
 
   // Get all users
   findAll() {
@@ -36,14 +51,16 @@ export class UsersService {
   }
 
   // Update a user
-  update(id: number, dto: UpdateUserDto) {
+  async update(id: number, dto: UpdateUserDto) {
     const data: Partial<User> = {
       name: dto.name,
       email: dto.email,
     };
 
     if (dto.password) {
-      data.password = Buffer.from(dto.password, 'utf-8')// plain string
+      const saltRounds = 10;
+      const hashedPassword = await bcrypt.hash(dto.password, saltRounds);
+      data.password = Buffer.from(hashedPassword, 'utf-8');
     }
 
     if (dto.avatar) {
@@ -79,30 +96,5 @@ export class UsersService {
     });
   }
 
-  // Login method
-  async login(email: string, password: string) {
-    const user = await this.prisma.user.findFirst({ where: { email } });
-    if (!user) throw new UnauthorizedException('Invalid email or password');
 
-    // Convert stored Buffer/Uint8Array to string
-    let storedPassword: string;
-    const passwordData = user.password as any;
-    if (passwordData instanceof Uint8Array) {
-      storedPassword = Buffer.from(passwordData).toString('utf-8');
-    } else if (Buffer.isBuffer(passwordData)) {
-      storedPassword = passwordData.toString('utf-8');
-    } else if (typeof passwordData === 'string') {
-      storedPassword = passwordData;
-    } else {
-      storedPassword = String(passwordData);
-    }
-
-    // Compare passwords
-    if (storedPassword !== password) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    const { password: _ignored, ...safeUser } = user;
-    return safeUser;
-  }
 }
