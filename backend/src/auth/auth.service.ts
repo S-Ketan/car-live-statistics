@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
@@ -16,21 +17,22 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    // Convert stored Buffer/Uint8Array to string
-    let storedPassword: string;
+    // Convert stored Buffer/Uint8Array to string (hashed password)
+    let storedHashedPassword: string;
     const passwordData = user.password as any;
     if (passwordData instanceof Uint8Array) {
-      storedPassword = Buffer.from(passwordData).toString('utf-8');
+      storedHashedPassword = Buffer.from(passwordData).toString('utf-8');
     } else if (Buffer.isBuffer(passwordData)) {
-      storedPassword = passwordData.toString('utf-8');
+      storedHashedPassword = passwordData.toString('utf-8');
     } else if (typeof passwordData === 'string') {
-      storedPassword = passwordData;
+      storedHashedPassword = passwordData;
     } else {
-      storedPassword = String(passwordData);
+      storedHashedPassword = String(passwordData);
     }
 
-    // Compare passwords
-    if (storedPassword !== password) {
+    // Compare passwords using bcrypt
+    const isPasswordValid = await bcrypt.compare(password, storedHashedPassword);
+    if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
