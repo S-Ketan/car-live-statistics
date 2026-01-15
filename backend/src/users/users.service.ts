@@ -1,9 +1,10 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -14,14 +15,24 @@ export class UsersService {
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(dto.password, saltRounds);
     
-    return this.prisma.user.create({
-      data: {
-        name: dto.name,
-        email: dto.email,
-        password: Buffer.from(hashedPassword, 'utf-8'),
-        avatar: dto.avatar ? Buffer.from(dto.avatar, 'base64') : undefined,
-      },
-    });
+    try {
+      return await this.prisma.user.create({
+        data: {
+          name: dto.name,
+          email: dto.email,
+          password: Buffer.from(hashedPassword, 'utf-8'),
+          avatar: dto.avatar ? Buffer.from(dto.avatar, 'base64') : undefined,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        // P2002 is the error code for unique constraint violation
+        if (error.code === 'P2002') {
+          throw new ConflictException('Email already exists');
+        }
+      }
+      throw error;
+    }
   }
 
   // Get all users

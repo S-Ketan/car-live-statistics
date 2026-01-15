@@ -64,7 +64,7 @@ model Protocol {
 model User {
   id        Int        @id @default(autoincrement())
   name      String
-  email     String
+  email     String     @unique
   avatar    Bytes?
   password  Bytes
   role      Role[] // impliziter join table, da keine weitere Komplexität notwendig https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations
