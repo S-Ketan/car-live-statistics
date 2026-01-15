@@ -23,7 +23,7 @@
 
 .tile {
   background-color: var(--bg-card); 
-  color: var(--text-dark);
+  color: var(--text-main);
   border-radius: 20px;
   
   aspect-ratio: 2.5 / 0.5;
