@@ -5,6 +5,7 @@ interface UserData {
   name: string;
   email: string;
   avatar: string | null;
+  role?: { id: number; name: string }[];
 }
 
 interface UpdateUserDto {

@@ -11,6 +11,7 @@ import Layout from './Layout';
 import VehiclePage from './Pages/VehiclePage/VehiclePage';
 import LoginPage from './Pages/LoginRegister/LoginPage';
 import RegisterPage from './Pages/LoginRegister/RegisterPage';
+import UserProfilePage from './Pages/UserProfilePage/UserProfilePage';
 import { ContextProvider } from './Contexts/ContextProvider';
 import { ProtectedRoute } from './Components/ProtectedRoute';
 import { useStateContext } from './Contexts/ContextProvider';
@@ -78,6 +79,14 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <UserProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/users/:id"
+          element={
+            <ProtectedRoute>
+              <UserProfilePage />
             </ProtectedRoute>
           }
         />

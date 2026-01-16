@@ -44,6 +44,94 @@ root {
     justify-content: space-between;
     align-items: center;
     height: 100%;
+    gap: 16px;
+}
+
+.nav-search {
+    position: relative;
+    flex: 1;
+    max-width: 360px;
+}
+
+.nav-search input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #333;
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.nav-search input:focus {
+    border-color: var(--accent-pink);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #1f1f23;
+    border: 1px solid #2e2e35;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    z-index: 1200;
+}
+
+.search-result-item {
+    width: 100%;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    color: #e5e7eb;
+    text-align: left;
+    cursor: pointer;
+}
+
+.search-result-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.search-result-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #2e2e35;
+    border: 1px solid #3a3a42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.search-result-name {
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.search-result-email {
+    font-size: 0.85rem;
+    color: #9ca3af;
+    margin: 0;
+}
+
+.search-result-meta {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    color: #9ca3af;
+}
+
+@media (max-width: 768px) {
+    .nav-search {
+        display: none;
+    }
 }
 
 /* Hamburger Icon Styles */
