@@ -9,13 +9,24 @@
   padding: 0;
   margin: 0;
 }
-
+.drive-time-display {
+  padding: 8px 12px;
+  color: var(--text-dark);
+  background-color: var(--bg-white);
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  min-width: 120px;
+  font-family: monospace;
+}
+#livemetrics{color: var(--primary-pink);}
 .metrics-image{
   width: 100%;
-  height: 240px;          /* this is the missing piece most of the time */
+  height: 240px;          
   border-radius: 14px;
   overflow: hidden;
   border: 1px dashed rgba(255,255,255,0.25);
+  background-color: var(--bg-white);
+  padding: 20px;
 }
 
 .metrics-image img{
@@ -86,6 +97,7 @@
 .drive-user-name {
   font-size: 22px;
   font-weight: 700;
+  color: var(--primary-pink-3);
 }
 
 .drive-icon-btn {

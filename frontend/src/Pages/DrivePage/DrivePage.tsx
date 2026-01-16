@@ -26,7 +26,7 @@ type Drive = {
   track: string;
   startTime: string;
   endTime: string;
-  conditions: any;
+  conditions: String;
   vehicleId: number;
   userId: number;
 };
@@ -48,37 +48,49 @@ function n(v: any) {
 
 // Try to extract metrics from various shapes
 function extractPartial(m: Measurement, idx: number) {
-  const t = m.timestamp ?? m.time ?? m.createdAt ?? m.recordedAt ?? idx;
-
-  // direct fields
-  const direct = {
-    rpm: m.rpm,
-    speed: m.speed ?? m.speedKmh,
-    gas: m.gas ?? m.lPer100 ?? m.fuel,
-    brake: m.brake ?? m.brakeDurability ?? m.brakePercent,
-  };
-
-  const hasDirect =
-    direct.rpm !== undefined ||
-    direct.speed !== undefined ||
-    direct.gas !== undefined ||
-    direct.brake !== undefined;
-
-  if (hasDirect) {
-    return { t, rpm: n(direct.rpm), speed: n(direct.speed), gas: n(direct.gas), brake: n(direct.brake) };
-  }
-
-  // sensor/value style
-  const sensorName = String(m.sensor?.name ?? m.sensorName ?? "").toLowerCase();
+  // Use date from measurement or create a timestamp
+  const t = m.date ?? m.timestamp ?? m.time ?? m.createdAt ?? m.recordedAt ?? idx;
   const value = n(m.value ?? m.reading ?? m.measurement);
-
-  if (sensorName.includes("rpm")) return { t, rpm: value };
-  if (sensorName.includes("speed")) return { t, speed: value };
-  if (sensorName.includes("gas") || sensorName.includes("fuel") || sensorName.includes("consumption")) return { t, gas: value };
-  if (sensorName.includes("brake")) return { t, brake: value };
-
+  
+  // Get sensor name (from measurement or from the sensor object we attached)
+  const sensorName = String(
+    m.sensor?.name ?? 
+    m.sensorName ?? 
+    ""
+  ).toLowerCase();
+  
+  // Match your actual sensor names from Prisma Studio
+  if (sensorName.includes("speed") || sensorName.includes("speedensor")) {
+    return { t, speed: value };
+  }
+  if (sensorName.includes("rpm") || sensorName.includes("rpmsensor")) {
+    return { t, rpm: value };
+  }
+  if (sensorName.includes("gas") || sensorName.includes("fuel") || sensorName.includes("verbrauch") || sensorName.includes("consumption")) {
+    return { t, gas: value };
+  }
+  if (sensorName.includes("brake")) {
+    return { t, brake: value };
+  }
+  
+  // If no match, try direct fields as fallback
+  const direct = {
+    rpm: n(m.rpm),
+    speed: n(m.speed ?? m.speedKmh),
+    gas: n(m.gas ?? m.lPer100 ?? m.fuel),
+    brake: n(m.brake ?? m.brakeDurability ?? m.brakePercent),
+  };
+  
+  // Check if any direct fields exist
+  const hasDirect = direct.rpm > 0 || direct.speed > 0 || direct.gas > 0 || direct.brake > 0;
+  if (hasDirect) {
+    return { t, ...direct };
+  }
+  
+  // Default: just return timestamp
   return { t };
 }
+
 
 function mergeByTime(partials: Array<Record<string, any>>) {
   const map = new Map<string, any>();
@@ -114,6 +126,7 @@ export default function DrivePage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [currentDrive, setCurrentDrive] = useState<Drive | null>(null);
 
   // Load vehicles once
   useEffect(() => {
@@ -133,83 +146,108 @@ export default function DrivePage() {
   }, []);
 
   // Load drives when vehicleId/from/to changes
-  useEffect(() => {
-    if (!vehicleId) return;
+  // Add selectedDrive state
+const [selectedDrive, setSelectedDrive] = useState<Drive | null>(null);
 
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const qs = new URLSearchParams({
-          userId: String(USER_ID),
-          vehicleId: String(vehicleId),
-          from,
-          to,
-        });
+// Update the useEffect that loads drives
+useEffect(() => {
+  if (!vehicleId) return;
 
-        const res = await fetch(`${API}/drives?${qs.toString()}`);
-        if (!res.ok) throw new Error(`GET /drives failed: ${res.status}`);
-        const list: Drive[] = await res.json();
-        setDrives(list);
+  (async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const qs = new URLSearchParams({
+        userId: String(USER_ID),
+        vehicleId: String(vehicleId),
+        from,
+        to,
+      });
 
-        // default to latest drive
-        if (list.length > 0) setDriveId(list[list.length - 1].id);
-        else setDriveId(null);
-      } catch (e: any) {
-        setError(e?.message ?? "Failed to load drives");
-        setDrives([]);
+      const res = await fetch(`${API}/drives?${qs.toString()}`);
+      if (!res.ok) throw new Error(`GET /drives failed: ${res.status}`);
+      const list: Drive[] = await res.json();
+      setDrives(list);
+
+      // default to latest drive
+      if (list.length > 0) {
+        const latestDrive = list[list.length - 1];
+        setDriveId(latestDrive.id);
+        setSelectedDrive(latestDrive); // Store the selected drive
+         setCurrentDrive(latestDrive); // Use new name
+        // Set from/to based on the drive's times
+        setFrom(latestDrive.startTime);
+        setTo(latestDrive.endTime || isoNow()); // Use endTime or current time
+      } else {
         setDriveId(null);
-      } finally {
-        setLoading(false);
+        setSelectedDrive(null);
       }
-    })();
-  }, [vehicleId, from, to]);
+    } catch (e: any) {
+      setError(e?.message ?? "Failed to load drives");
+      setDrives([]);
+      setDriveId(null);
+      setSelectedDrive(null);
+    } finally {
+      setLoading(false);
+    }
+    
+  })();
+}, [vehicleId, from, to]); 
 
   // Load measurements for selected drive
   useEffect(() => {
-    if (!vehicleId) {
+  if (!vehicleId) {
+    setPoints([]);
+    return;
+  }
+
+  (async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // 1) get sensors for vehicle
+      console.log("🚗 Fetching sensors for vehicle ID:", vehicleId);
+      const sRes = await fetch(`${API}/sensors?vehicleId=${vehicleId}`);
+      if (!sRes.ok) throw new Error(`GET /sensors failed: ${sRes.status}`);
+      const sensors = await sRes.json();
+      console.log("📡 Sensors found:", sensors);
+
+      // 2) fetch measurements per sensor
+      const qs = new URLSearchParams({ from, to });
+      console.log("📅 Date range:", { from, to });
+      
+      const all = await Promise.all(
+        sensors.map(async (s: any) => {
+          console.log(`📊 Fetching measurements for sensor ${s.id} (${s.name})`);
+          const r = await fetch(`${API}/measurements/sensor/${s.id}?${qs.toString()}`);
+          if (!r.ok) throw new Error(`GET /measurements/sensor/${s.id} failed: ${r.status}`);
+          const rows = await r.json();
+          console.log(`   Got ${rows.length} measurements for sensor ${s.id}`);
+          
+          return rows.map((m: any, idx: number) => {
+            // Add sensor info to each measurement
+            return extractPartial({
+              ...m,
+              sensor: { name: s.name || `sensor-${s.id}` }
+            }, idx);
+          });
+        })
+      );
+
+      console.log(" All measurements combined:", all.flat().length);
+      const merged = mergeByTime(all.flat());
+      console.log("Merged data points:", merged);
+      setPoints(merged);
+      
+    } catch (e: any) {
+      console.error("Error:", e);
+      setError(e?.message ?? "Failed to load measurements by sensors");
       setPoints([]);
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        // 1) get sensors for vehicle
-        const sRes = await fetch(`${API}/sensors?vehicleId=${vehicleId}`);
-        if (!sRes.ok) throw new Error(`GET /sensors failed: ${sRes.status}`);
-        const sensors = await sRes.json(); // [{id,name,unit,...}]
-
-        // 2) fetch measurements per sensor
-        const qs = new URLSearchParams({ from, to });
-        const all = await Promise.all(
-          sensors.map(async (s: any) => {
-            const r = await fetch(`${API}/measurements/sensor/${s.id}?${qs.toString()}`);
-            if (!r.ok) throw new Error(`GET /measurements/sensor/${s.id} failed: ${r.status}`);
-            const rows = await r.json();
-            return rows.map((m: any, idx: number) => {
-              // attach sensor info so extractor can map it
-              const sid = m.sensorId ?? m.sensor?.id;
-              if (sid === 1) return { 10: 20, rpm: 2000 };
-              if (sid === 2) return { 8: 20, speed: 48 };
-
-              m.sensor = { name: s.name || `sensor-${s.id}` };
-              return extractPartial(m, idx);
-            });
-          })
-        );
-
-        const merged = mergeByTime(all.flat());
-        setPoints(merged);
-      } catch (e: any) {
-        setError(e?.message ?? "Failed to load measurements by sensors");
-        setPoints([]);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [vehicleId, from, to]);
+  })();
+}, [vehicleId, from, to]);
 
 
   // Chart series
@@ -233,7 +271,7 @@ export default function DrivePage() {
           <div className="drive-user">
             <div className="drive-user-left">
               <img className="drive-avatar" src={defaultAvatar} alt="avatar" />
-              <div className="drive-user-name">Fahrer 1</div>
+              <div className="drive-user-name">Lewis Hamilton</div>
             </div>
           </div>
 
@@ -254,29 +292,60 @@ export default function DrivePage() {
             </div>
 
             <div className="drive-control">
-              <label>Drive:</label>
-              <select
-                value={driveId ?? ""}
-                onChange={(e) => setDriveId(Number(e.target.value))}
-                disabled={drives.length === 0}
-              >
-                {drives.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    Drive {d.id}
-                  </option>
-                ))}
-              </select>
-            </div>
+  <label>Drive:</label>
+  <select
+    value={driveId ?? ""}
+    onChange={(e) => {
+      const selectedId = Number(e.target.value);
+      setDriveId(selectedId);
+      
+      // Find and set the selected drive
+      const drive = drives.find(d => d.id === selectedId);
+      if (drive) {
+        setCurrentDrive(drive);
+        // Update from/to based on selected drive
+        setFrom(drive.startTime);
+        setTo(drive.endTime || isoNow());
+      }
+    }}
+    disabled={drives.length === 0}
+  >
+    {drives.map((d) => (
+      <option key={d.id} value={d.id}>
+        {d.track} - {new Date(d.startTime).toLocaleDateString()}
+      </option>
+    ))}
+  </select>
+</div>
 
-            <div className="drive-control">
-              <label>From:</label>
-              <input className="drive-input" value={from} onChange={(e) => setFrom(e.target.value)} />
-            </div>
 
-            <div className="drive-control">
-              <label>To:</label>
-              <input className="drive-input" value={to} onChange={(e) => setTo(e.target.value)} />
-            </div>
+    <div className="drive-control">
+      <label>Start:</label>
+      <div className="drive-time-display">
+        {selectedDrive ? (
+          new Date(selectedDrive.startTime).toLocaleString('de-DE', {
+            dateStyle: 'short',
+            timeStyle: 'short'
+          })
+        ) : (
+          'No drive selected'
+        )}
+      </div>
+    </div>
+
+<div className="drive-control">
+  <label>End:</label>
+  <div className="drive-time-display">
+    {selectedDrive && selectedDrive.endTime ? (
+      new Date(selectedDrive.endTime).toLocaleString('de-DE', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      })
+    ) : (
+      'In progress...'
+    )}
+  </div>
+</div>
 
             <div className="drive-control">
               <label>Unit:</label>
@@ -299,7 +368,7 @@ export default function DrivePage() {
 
         <div className="drive-grid">
           <section className="drive-metrics">
-  <h3>Live Metrics</h3>
+  <h3 id="livemetrics">Live Metrics</h3>
 
   <div className="drive-metrics-body">
     <ul className="drive-metrics-list">
