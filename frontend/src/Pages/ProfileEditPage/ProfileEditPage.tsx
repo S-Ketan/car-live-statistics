@@ -13,11 +13,17 @@ import {
 
 import { API_URL } from "../../features/utils";
 
+interface RoleInfo {
+  id: number;
+  name: string;
+}
+
 interface UserData {
   id: number;
   name: string;
   email: string;
   avatar: string | null;
+  role?: RoleInfo[];
 }
 
 const UserProfile: React.FC = () => {
@@ -30,7 +36,6 @@ const UserProfile: React.FC = () => {
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState<'Driver' | 'Mechanic' | 'Engineer'>('Engineer');
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
@@ -222,12 +227,16 @@ const UserProfile: React.FC = () => {
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={!editing} />
               </div>
               <div className="form-group">
-                <label>Role</label>
-                <select value={role} onChange={(e) => setRole(e.target.value as 'Driver' | 'Mechanic' | 'Engineer')} disabled={!editing}>
-                  <option value="Driver">Driver</option>
-                  <option value="Mechanic">Mechanic</option>
-                  <option value="Engineer">Engineer</option>
-                </select>
+                <label>Roles</label>
+                <div className="role-badges">
+                  {userData?.role && userData.role.length > 0 ? (
+                    userData.role.map((role) => (
+                      <span key={role.id} className="role-badge">{role.name}</span>
+                    ))
+                  ) : (
+                    <span className="muted">No roles assigned</span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

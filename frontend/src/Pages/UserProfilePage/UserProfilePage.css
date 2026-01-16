@@ -139,6 +139,87 @@
   color: var(--accent-strong);
   font-weight: 600;
   font-size: 0.9rem;
+  gap: 6px;
+}
+
+.role-remove-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 4px;
+  transition: color 0.2s;
+}
+
+.role-remove-btn:hover {
+  color: var(--warn);
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  background: var(--stroke);
+  margin: 6px 0;
+}
+
+.role-management {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.role-assign-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.role-select {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  background: var(--panel-alt);
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.role-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.save-button {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--bg);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  white-space: nowrap;
+}
+
+.save-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.save-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.section-subtitle {
+  margin: 0 0 14px 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  font-family: "Poppins", system-ui, sans-serif;
 }
 
 .user-profile-card.error {

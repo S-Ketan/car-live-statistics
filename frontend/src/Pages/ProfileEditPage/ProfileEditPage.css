@@ -128,6 +128,29 @@ body {
     gap: 12px;
 }
 
+.role-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--stroke);
+    background: rgba(233, 30, 99, 0.08);
+    color: var(--accent-strong);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.muted {
+    color: #9ca3af;
+    font-size: 0.9rem;
+}
 
 .security-grid {
     display: grid;
