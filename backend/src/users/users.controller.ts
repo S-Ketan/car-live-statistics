@@ -4,6 +4,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { AuthService } from '../auth/auth.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
 
 @Controller('users')
 export class UsersController {
@@ -49,11 +50,13 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Post(':userId/roles/:roleId')
   addRole(@Param('userId', ParseIntPipe) userId: number, @Param('roleId', ParseIntPipe) roleId: number) {
     return this.usersService.addRoleToUser(userId, roleId);
   }
 
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Delete(':userId/roles/:roleId')
   removeRole(@Param('userId', ParseIntPipe) userId: number, @Param('roleId', ParseIntPipe) roleId: number) {
     return this.usersService.removeRoleFromUser(userId, roleId);
