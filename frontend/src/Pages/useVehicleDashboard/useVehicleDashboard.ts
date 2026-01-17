@@ -18,12 +18,11 @@ export function useVehicleDashboard(
       .then(setData)
       .catch((err: unknown) => {
         if (err instanceof Error) {
-         setError(err.message);
+          setError(err.message);
         } else {
-         setError("Unbekannter Fehler");
-  }
-})
-
+          setError("Unbekannter Fehler");
+        }
+      })
       .finally(() => setLoading(false));
 
     return () => controller.abort();
@@ -35,8 +34,8 @@ export function useVehicleDashboard(
   return {
     loading,
     error,
-    tireWear: bySensor('tire_wear'),
-    battery: bySensor('battery_level'),
-    remainingLife: bySensor('remaining_life'),
+    tireWear: bySensor('TireWear'),
+    battery: bySensor('Battery'),
+    remainingLife: bySensor('Lifetime'),
   };
 }

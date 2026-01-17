@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./VehiclePage.css";
 import { useVehicleDashboard } from "../useVehicleDashboard/useVehicleDashboard";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 
 interface GaugeProps {
@@ -97,12 +98,28 @@ const VehiclePage: React.FC = () => {
 
       <section className="charts">
         <div className="card">
-          <h3>Reifenanalyse</h3>
-          <div className="chart-placeholder">{tireWear.length} Messwerte</div>
+          <h3>Reifenanalyse ({tireWear.length} Messwerte)</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={tireWear.map(m => ({ value: m.value, date: new Date(m.date).toLocaleDateString() }))}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#555" />
+              <XAxis dataKey="date" stroke="#fff" />
+              <YAxis stroke="#fff" />
+              <Tooltip />
+              <Line type="monotone" dataKey="value" stroke="#e91e63" strokeWidth={2} dot={{ fill: '#e91e63' }} />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
         <div className="card">
-          <h3>Batterieanalyse</h3>
-          <div className="chart-placeholder">{battery.length} Messwerte</div>
+          <h3>Batterieanalyse ({battery.length} Messwerte)</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={battery.map(m => ({ value: m.value, date: new Date(m.date).toLocaleDateString() }))}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#555" />
+              <XAxis dataKey="date" stroke="#fff" />
+              <YAxis stroke="#fff" />
+              <Tooltip />
+              <Line type="monotone" dataKey="value" stroke="#e91e63" strokeWidth={2} dot={{ fill: '#e91e63' }} />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
       </section>
     </div>

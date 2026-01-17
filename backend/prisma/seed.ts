@@ -52,28 +52,39 @@ async function main() {
   );
 
   // sensors
-  const sensors: any[] = [];
-
   for (const v of vehicles) {
-    const s = await Promise.all(
-      Array.from({ length: faker.number.int({ min: 2, max: 4 }) }).map(() =>
-        prisma.sensor.create({
-          data: {
-            name: faker.science.unit().name,
-            unit: faker.science.unit().symbol,
-            vehicleId: v.id,
-          },
-        })
-      )
-    );
-    sensors.push(...s);
+    await prisma.sensor.createMany({
+      data: [
+        { name: 'TireWear', unit: '%', vehicleId: v.id },
+        { name: 'Battery', unit: '%', vehicleId: v.id },
+        { name: 'Lifetime', unit: '%', vehicleId: v.id },
+      ],
+    });
   }
+
+  const sensors = await prisma.sensor.findMany();
 
   // Measurements
   for (const sensor of sensors) {
+    let min = 0;
+    let max = 100;
+
+    if (sensor.name === 'Battery') {
+      min = 20;
+      max = 100;
+    }
+    if (sensor.name === 'Lifetime') {
+      min = 50;
+      max = 100;
+    }
+    if (sensor.name === 'TireWear') {
+      min = 0;
+      max = 80;
+    }
+
     await prisma.measurement.createMany({
-      data: Array.from({ length: faker.number.int({ min: 5, max: 20 }) }).map(() => ({
-        value: faker.number.float({ min: -50, max: 100 }),
+      data: Array.from({ length: 20 }).map(() => ({
+        value: faker.number.float({ min, max, fractionDigits: 1 }),
         date: faker.date.recent({ days: 30 }),
         sensorId: sensor.id,
       })),

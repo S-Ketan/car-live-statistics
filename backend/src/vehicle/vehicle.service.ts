@@ -54,28 +54,19 @@ export class VehicleService {
 
   // neue Daten
   async getDashboard(vehicleId: number, period: 'month' | 'year') {
-    const now = new Date();
-    const from = new Date();
-
-    if (period === 'month') {
-      from.setMonth(now.getMonth() - 1);
-    } else {
-      from.setFullYear(now.getFullYear() - 1);
-    }
+    const since = new Date();
+    if (period === 'month') since.setMonth(since.getMonth() - 1);
+    else since.setFullYear(since.getFullYear() - 1);
 
     return this.prisma.measurement.findMany({
       where: {
-        date: { gte: from },
-        sensor: {
-          vehicleId,
-        },
+        date: { gte: since },
+        sensor: { vehicleId },
       },
       include: {
         sensor: true,
       },
-      orderBy: {
-        date: 'asc',
-      },
+      orderBy: { date: 'asc' },
     });
   }
 }

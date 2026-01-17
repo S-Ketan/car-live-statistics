@@ -21,7 +21,7 @@ export async function getVehicleDashboard(
 
 
 
-  return res.json();
+  return await res.json();
 }
 catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
