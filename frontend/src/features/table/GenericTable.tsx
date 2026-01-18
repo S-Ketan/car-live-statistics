@@ -1,6 +1,6 @@
 import { GenericTableHeader } from "./GenericTableHeader";
 import { GenericTableBody } from "./GenericTableBody";
-import { useEffect, useState, type JSX } from "react";
+import { useEffect, useMemo, useState, type JSX } from "react";
 
 
 export interface ColumnDefinition<T> {
@@ -23,16 +23,13 @@ interface Props<T> {
 }
 
 export function GenericTable<T extends withId>({ rows, columns }: Props<T>) {
-    const [sorted, setSorted] = useState<T[]>(rows);
-
-
     const [sort, setSort] = useState<SortType>(null);
 
-    useEffect(() => {
+    const sorted = useMemo(() => {
         if (sort) {
             const col = columns.find(c => c.header === sort.column);
             if (!col) return;
-            const sorted = [...rows].sort((a, b) => {
+            return [...rows].sort((a, b) => {
                 const aValue = col.accessor(a);
                 const bValue = col.accessor(b);
                 if (typeof aValue === 'string' && typeof bValue === 'string') {
@@ -40,11 +37,9 @@ export function GenericTable<T extends withId>({ rows, columns }: Props<T>) {
                 }
                 return 0;
             });
-            setSorted(sorted);
-        } else {
-            setSorted(rows);
         }
-    }, [sort, rows]);
+        return rows;
+    }, [sort, rows, columns]);
 
     return (
         <table>
@@ -69,4 +64,3 @@ export function GenericTable<T extends withId>({ rows, columns }: Props<T>) {
         </table>
     )
 }
-
