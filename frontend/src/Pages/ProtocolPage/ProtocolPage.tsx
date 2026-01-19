@@ -44,64 +44,86 @@ export default function ProtocolPage() {
 
 
     return (
-        <div className="list">
-            <p>
-                Protocol id {protocol.id}
-            </p>
-            <details open >
-                <summary>
-                    Allgemein
-                </summary>
-                <div className="form-group">
-                    <label> Nutzer <input type="text" defaultValue={protocol.User.name} /> </label>
-                </div>
-                <div className="form-group">
-                    <label> Datum <input type="date" defaultValue={protocol.date.slice(0, 10)} /> </label>
-                </div>
-                <div className="form-group comment-section">
-                    <label htmlFor="comment"> Kommentar </label> <textarea id="comment" defaultValue={protocol.data.comment} />
-                </div>
-            </details>
+        <form action={x => console.log(protocol)}>
+            <input type="submit" value="Save" />
+            <div className="list">
+                <p>
+                    Protocol id {protocol.id}
+                </p>
+                <details open >
+                    <summary>
+                        Allgemein
+                    </summary>
+                    <div className="form-group">
+                        <label> Nutzer <input type="text"
+                            value={protocol.User.name}
+                            onChange={e => setProtocol({ ...protocol, User: { ...protocol.User, name: e.target.value }, })} /> </label>
+                    </div>
+                    <div className="form-group">
+                        <label> Datum <input type="date"
+                            value={protocol.date.slice(0, 10)}
+                            onChange={e => setProtocol({ ...protocol, date: e.target.value })} />
+                        </label>
+                    </div>
+                    <div className="form-group comment-section">
+                        <label htmlFor="comment"> Kommentar
+                            <textarea id="comment"
+                                value={protocol.data.comment}
+                                onChange={e => setProtocol({ ...protocol, data: { ...protocol.data, comment: e.target.value } })} />
+                        </label>
+                    </div>
+                </details>
 
-            {protocol.data.chapters.map(chapter => {
-                return (
-                    <details open>
-                        <summary>
-                            {chapter.identifier} {chapter.name}
-                        </summary>
-                        {
-                            protocol.data.data
-                                .filter(x => x.chapter == chapter.identifier)
-                                .map(x => {
-                                    if (x.type == "checkBox") {
-                                        return (<div className="form-group">
-                                            <label>
-                                                {x.name}
-                                                <input type="checkbox" defaultChecked={x.checked} />
-                                            </label>
-                                        </div>)
-                                    } else if (x.type == "number") {
-                                        return (<div className="form-group">
-                                            <label>
-                                                {x.name}
-                                                <input type="number" defaultValue={x.value} />
-                                            </label>
-                                        </div>)
-                                    } else if (x.type == "text") {
-                                        return (<div className="form-group">
-                                            <label>
-                                                {x.name}
-                                                <input type="text" defaultValue={x.value} />
-                                            </label>
-                                        </div>)
-                                    } else {
-                                        assertUnreachable(x)
-                                    }
-                                })
-                        }
-                    </ details>
-                )
-            })}
-        </div>
+                {protocol.data.chapters.map(chapter => {
+                    return (
+                        <details open key={chapter.identifier}>
+                            <summary>
+                                {chapter.identifier} {chapter.name}
+                            </summary>
+                            {
+                                protocol.data.data
+                                    .filter(x => x.chapter == chapter.identifier)
+                                    .map((x, idx) => {
+                                        const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
+                                            setProtocol({
+                                                ...protocol,
+                                                data: {
+                                                    ...protocol.data,
+                                                    data: protocol.data.data.map((item, i) => i === idx ? updatedItem : item)
+                                                }
+                                            });
+                                        };
+
+                                        if (x.type == "checkBox") {
+                                            return (<div className="form-group" key={x.name}>
+                                                <label>
+                                                    {x.name}
+                                                    <input type="checkbox" checked={x.checked} onChange={e => handleChange({ ...x, checked: e.target.checked })} />
+                                                </label>
+                                            </div>)
+                                        } else if (x.type == "number") {
+                                            return (<div className="form-group" key={x.name}>
+                                                <label>
+                                                    {x.name}
+                                                    <input type="number" value={x.value} onChange={e => handleChange({ ...x, value: +e.target.value })} />
+                                                </label>
+                                            </div>)
+                                        } else if (x.type == "text") {
+                                            return (<div className="form-group" key={x.name}>
+                                                <label>
+                                                    {x.name}
+                                                    <input type="text" value={x.value} onChange={e => handleChange({ ...x, value: e.target.value })} />
+                                                </label>
+                                            </div>)
+                                        } else {
+                                            assertUnreachable(x)
+                                        }
+                                    })
+                            }
+                        </details>
+                    )
+                })}
+            </div>
+        </form>
     )
 }
