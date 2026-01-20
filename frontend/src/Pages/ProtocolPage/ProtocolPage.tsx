@@ -196,6 +196,7 @@ export default function ProtocolPage() {
     return (
         <form className="protocol-page-form" action={updateProtocolInternal}>
             <div className="protocol-actions">
+                <Link to="/protocol">Zurück</Link>
                 <button type="button" onClick={duplicateProtocolInternal}>Duplizieren</button>
                 <button type="button" onClick={deleteProtocolInternal}>Löschen</button>
                 <Link to="meta">Felder bearbeiten</Link>
