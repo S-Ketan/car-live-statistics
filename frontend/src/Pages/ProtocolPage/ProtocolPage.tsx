@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import type { Protocol } from "../ProtocolOverviewPage/types";
-import { useParams } from "react-router";
+import { Link, redirect, useNavigate, useParams } from "react-router";
 import './ProtocolPage.css';
-import { getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
+import { duplicateProtocol, getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import { assertUnreachable } from "../../features/utils";
 import UserSelector from "../../features/users/UserSelector";
 
@@ -10,6 +10,7 @@ export default function ProtocolPage() {
     const params = useParams<'id'>();
     const [protocol, setProtocol] = useState<Protocol | undefined>();
     const [error, setError] = useState<string | undefined>('');
+    const navigate = useNavigate();
 
     useEffect(() => {
         const controller = new AbortController()
@@ -59,15 +60,36 @@ export default function ProtocolPage() {
             });
     }
 
+    async function duplicateProtocolInternal() {
+        duplicateProtocol(protocol!.id)
+            .then(x => {
+                if (!x) {
+                    setError('unknown error')
+                    return
+                }
+
+
+                navigate('/protocol/' + x.id);
+            })
+            .catch(err => {
+                if (err.statusCode == 404) {
+                    setError('nicht gefunden');
+                } else {
+                    console.error(err)
+                    setError(JSON.stringify(err))
+                }
+            });
+    }
 
     return (
         <form action={updateProtocolInternal}>
-            <input type="submit" value="Save" />
             <div className="list">
-                <p>
+                <button onClick={duplicateProtocolInternal}>Duplizieren</button>
+                <input type="submit" value="Save" />
+                <h2>
                     Protocol id {protocol.id}
-                </p>
-                <details open >
+                </h2>
+                <details open>
                     <summary>
                         Allgemein
                     </summary>
@@ -96,48 +118,46 @@ export default function ProtocolPage() {
                             <summary>
                                 {chapter.identifier} {chapter.name}
                             </summary>
-                            {
-                                protocol.data.data
-                                    .filter(x => x.chapter == chapter.identifier)
-                                    .map((x, idx) => {
-                                        const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
-                                            setProtocol({
-                                                ...protocol,
-                                                data: {
-                                                    ...protocol.data,
-                                                    data: protocol.data.data.map((item, i) => i === idx ? updatedItem : item)
-                                                }
-                                            });
-                                        };
+                            {protocol.data.data
+                                .filter(x => x.chapter == chapter.identifier)
+                                .map((x, idx) => {
+                                    const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
+                                        setProtocol({
+                                            ...protocol,
+                                            data: {
+                                                ...protocol.data,
+                                                data: protocol.data.data.map((item, i) => i === idx ? updatedItem : item)
+                                            }
+                                        });
+                                    };
 
-                                        if (x.type == "checkBox") {
-                                            return (<div className="form-group" key={x.name}>
-                                                <label>
-                                                    {x.name}
-                                                    <input type="checkbox" checked={x.checked} onChange={e => handleChange({ ...x, checked: e.target.checked })} />
-                                                </label>
-                                            </div>)
-                                        } else if (x.type == "number") {
-                                            return (<div className="form-group" key={x.name}>
-                                                <label>
-                                                    {x.name}
-                                                    <input type="number" value={x.value} onChange={e => handleChange({ ...x, value: +e.target.value })} />
-                                                </label>
-                                            </div>)
-                                        } else if (x.type == "text") {
-                                            return (<div className="form-group" key={x.name}>
-                                                <label>
-                                                    {x.name}
-                                                    <input type="text" value={x.value} onChange={e => handleChange({ ...x, value: e.target.value })} />
-                                                </label>
-                                            </div>)
-                                        } else {
-                                            assertUnreachable(x)
-                                        }
-                                    })
-                            }
+                                    if (x.type == "checkBox") {
+                                        return (<div className="form-group" key={x.name}>
+                                            <label>
+                                                {x.name}
+                                                <input type="checkbox" checked={x.checked} onChange={e => handleChange({ ...x, checked: e.target.checked })} />
+                                            </label>
+                                        </div>);
+                                    } else if (x.type == "number") {
+                                        return (<div className="form-group" key={x.name}>
+                                            <label>
+                                                {x.name}
+                                                <input type="number" value={x.value} onChange={e => handleChange({ ...x, value: +e.target.value })} />
+                                            </label>
+                                        </div>);
+                                    } else if (x.type == "text") {
+                                        return (<div className="form-group" key={x.name}>
+                                            <label>
+                                                {x.name}
+                                                <input type="text" value={x.value} onChange={e => handleChange({ ...x, value: e.target.value })} />
+                                            </label>
+                                        </div>);
+                                    } else {
+                                        assertUnreachable(x);
+                                    }
+                                })}
                         </details>
-                    )
+                    );
                 })}
             </div>
         </form>
