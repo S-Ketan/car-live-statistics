@@ -55,43 +55,17 @@ async function main() {
   for (const v of vehicles) {
     await prisma.sensor.createMany({
       data: [
-        { name: 'TireWear', unit: '%', vehicleId: v.id },
-        { name: 'Battery', unit: '%', vehicleId: v.id },
-        { name: 'Lifetime', unit: '%', vehicleId: v.id },
+        { name: 'RPMSensor', unit: 'rpm', vehicleId: v.id },
+        { name: 'SpeedSensor', unit: 'kmh', vehicleId: v.id },
+        { name: 'BatteryUsage', unit: 'ah', vehicleId: v.id },
+        { name: 'BrakeDurability', unit: '%', vehicleId: v.id },
       ],
     });
   }
 
   const sensors = await prisma.sensor.findMany();
 
-  // Measurements
-  for (const sensor of sensors) {
-    let min = 0;
-    let max = 100;
-
-    if (sensor.name === 'Battery') {
-      min = 20;
-      max = 100;
-    }
-    if (sensor.name === 'Lifetime') {
-      min = 50;
-      max = 100;
-    }
-    if (sensor.name === 'TireWear') {
-      min = 0;
-      max = 80;
-    }
-
-    await prisma.measurement.createMany({
-      data: Array.from({ length: 20 }).map(() => ({
-        value: faker.number.float({ min, max, fractionDigits: 1 }),
-        date: faker.date.recent({ days: 30 }),
-        sensorId: sensor.id,
-      })),
-    });
-  }
-
-  // Drives
+  // Drives (create first before measurements)
   const drives = await Promise.all(
     Array.from({ length: 10 }).map(() => {
       const start = faker.date.recent({ days: 10 });
@@ -119,6 +93,54 @@ async function main() {
       });
     })
   );
+
+  // Measurements (create within drive time ranges)
+  for (const drive of drives) {
+    const driveVehicle = await prisma.vehicle.findUnique({
+      where: { id: drive.vehicleId },
+      include: { sensors: true }
+    });
+
+    if (!driveVehicle) continue;
+
+    for (const sensor of driveVehicle.sensors) {
+      let min = 0;
+      let max = 100;
+
+      if (sensor.name === 'RPMSensor') {
+        min = 1000;
+        max = 7000;
+      }
+      if (sensor.name === 'SpeedSensor') {
+        min = 0;
+        max = 200; // km/h
+      }
+      if (sensor.name === 'BatteryUsage') {
+        min = 5;
+        max = 50; // ah
+      }
+      if (sensor.name === 'BrakeDurability') {
+        min = 20;
+        max = 100; // %
+      }
+
+      // Create measurements within the drive's time range
+      await prisma.measurement.createMany({
+        data: Array.from({ length: 20 }).map(() => {
+          // Generate a random date between drive start and end
+          const timeDiff = drive.endTime.getTime() - drive.startTime.getTime();
+          const randomOffset = Math.random() * timeDiff;
+          const measurementDate = new Date(drive.startTime.getTime() + randomOffset);
+
+          return {
+            value: faker.number.float({ min, max, fractionDigits: 1 }),
+            date: measurementDate,
+            sensorId: sensor.id,
+          };
+        }),
+      });
+    }
+  }
 
   // Protocols
   const protocols = await Promise.all(

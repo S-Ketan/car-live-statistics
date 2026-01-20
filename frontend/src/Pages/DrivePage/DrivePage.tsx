@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./DrivePage.css";
 
-import Lapmap from "../../assets/NurburgringGP.webp";
 import defaultAvatar from "../../assets/RacerAvatar.webp";
 
 import {
@@ -26,7 +25,7 @@ type Drive = {
   track: string;
   startTime: string;
   endTime: string;
-  conditions: String;
+  conditions: any;
   vehicleId: number;
   userId: number;
 };
@@ -66,7 +65,7 @@ function extractPartial(m: Measurement, idx: number) {
   if (sensorName.includes("rpm") || sensorName.includes("rpmsensor")) {
     return { t, rpm: value };
   }
-  if (sensorName.includes("gas") || sensorName.includes("fuel") || sensorName.includes("verbrauch") || sensorName.includes("consumption")) {
+  if (sensorName.includes("battery") || sensorName.includes("batteryusage") || sensorName.includes("gas") || sensorName.includes("fuel") || sensorName.includes("verbrauch") || sensorName.includes("consumption")) {
     return { t, gas: value };
   }
   if (sensorName.includes("brake")) {
@@ -77,7 +76,7 @@ function extractPartial(m: Measurement, idx: number) {
   const direct = {
     rpm: n(m.rpm),
     speed: n(m.speed ?? m.speedKmh),
-    gas: n(m.gas ?? m.lPer100 ?? m.fuel),
+    gas: n(m.gas ?? m.lPer100 ?? m.fuel ?? m.batteryUsage),
     brake: n(m.brake ?? m.brakeDurability ?? m.brakePercent),
   };
   
@@ -127,6 +126,22 @@ export default function DrivePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentDrive, setCurrentDrive] = useState<Drive | null>(null);
+  const [userName, setUserName] = useState<string>("User");
+
+  // Load user data once
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`${API}/users/${USER_ID}`);
+        if (!res.ok) throw new Error(`GET /users failed: ${res.status}`);
+        const user = await res.json();
+        setUserName(user.name || "User");
+      } catch (e: any) {
+        console.error("Failed to load user:", e);
+        setUserName("User");
+      }
+    })();
+  }, []);
 
   // Load vehicles once
   useEffect(() => {
@@ -158,10 +173,7 @@ useEffect(() => {
     setError(null);
     try {
       const qs = new URLSearchParams({
-        userId: String(USER_ID),
         vehicleId: String(vehicleId),
-        from,
-        to,
       });
 
       const res = await fetch(`${API}/drives?${qs.toString()}`);
@@ -192,11 +204,11 @@ useEffect(() => {
     }
     
   })();
-}, [vehicleId, from, to]); 
+}, [vehicleId]);
 
   // Load measurements for selected drive
   useEffect(() => {
-  if (!vehicleId) {
+  if (!vehicleId || !driveId || !currentDrive) {
     setPoints([]);
     return;
   }
@@ -212,9 +224,11 @@ useEffect(() => {
       const sensors = await sRes.json();
       console.log("📡 Sensors found:", sensors);
 
-      // 2) fetch measurements per sensor
-      const qs = new URLSearchParams({ from, to });
-      console.log("📅 Date range:", { from, to });
+      // 2) fetch measurements per sensor using drive's time range
+      const driveFrom = currentDrive.startTime;
+      const driveTo = currentDrive.endTime || new Date().toISOString();
+      const qs = new URLSearchParams({ from: driveFrom, to: driveTo });
+      console.log("📅 Date range:", { from: driveFrom, to: driveTo });
       
       const all = await Promise.all(
         sensors.map(async (s: any) => {
@@ -247,7 +261,7 @@ useEffect(() => {
       setLoading(false);
     }
   })();
-}, [vehicleId, from, to]);
+}, [vehicleId, driveId, currentDrive]);
 
 
   // Chart series
@@ -271,7 +285,7 @@ useEffect(() => {
           <div className="drive-user">
             <div className="drive-user-left">
               <img className="drive-avatar" src={defaultAvatar} alt="avatar" />
-              <div className="drive-user-name">Lewis Hamilton</div>
+              <div className="drive-user-name">{userName}</div>
             </div>
           </div>
 
@@ -373,17 +387,15 @@ useEffect(() => {
   <div className="drive-metrics-body">
     <ul className="drive-metrics-list">
       <li>Points loaded: {points.length}</li>
-      <li>Average RPM : {Math.round(rpmData.at(-1)?.rpm ?? 0)}</li>
-      <li>Average Speed : {Math.round(speedData.at(-1)?.speed ?? 0)} {unit}</li>
-      <li>Gas Verbrauch: {gasData.at(-1)?.gas ?? 0} L/100km</li>
-      <li>Brake Loss: {Math.round(brakeData.at(-1)?.brake ?? 0)}%</li>
-      <li>Conditions: Wolkig</li>
-      <li>Track: Nürburgring</li>
+      <li>Average RPM : {points.length > 0 ? Math.round(points.reduce((sum, p) => sum + p.rpm, 0) / points.length) : 0}</li>
+      <li>Average Speed : {points.length > 0 ? Math.round(points.reduce((sum, p) => sum + p.speed, 0) / points.length) : 0} {unit}</li>
+      <li>Battery Usage: {points.length > 0 ? (points.reduce((sum, p) => sum + p.gas, 0) / points.length).toFixed(2) : 0} Amp/Hour</li>
+      <li>Brake Loss: {points.length > 0 ? Math.round(points.reduce((sum, p) => sum + p.brake, 0) / points.length) : 0}%</li>
+      <li>Conditions: {currentDrive?.conditions?.weather || 'Unknown'}</li>
+      <li>Track: {currentDrive?.track || 'Unknown'}</li>
     </ul>
 
-    <div className="metrics-image">
-      <img src={Lapmap} alt="Track preview" />
-    </div>
+
   </div>
 </section>
 
@@ -394,7 +406,7 @@ useEffect(() => {
               <SimpleLineChart data={rpmData} dataKey="rpm" />
             </ChartCard>
 
-            <ChartCard title="Gas consumption (L/100km)">
+            <ChartCard title="Battery usage (Amp/h)">
               <SimpleLineChart data={gasData} dataKey="gas" />
             </ChartCard>
 
