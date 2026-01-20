@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import type { Protocol } from "../ProtocolOverviewPage/types";
-import { Link, redirect, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import './ProtocolPage.css';
 import { deleteProtocol, duplicateProtocol, getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import { assertUnreachable } from "../../features/utils";
@@ -101,35 +101,41 @@ export default function ProtocolPage() {
     }
 
     return (
-        <form action={updateProtocolInternal}>
-            <div className="list">
-                <button onClick={duplicateProtocolInternal}>Duplizieren</button>
-                <button onClick={deleteProtocolInternal}>Löschen</button>
+        <form className="protocol-page-form" action={updateProtocolInternal}>
+            <div className="protocol-actions">
+                <button type="button" onClick={duplicateProtocolInternal}>Duplizieren</button>
+                <button type="button" onClick={deleteProtocolInternal}>Löschen</button>
                 <Link to="meta">Felder bearbeiten</Link>
                 <input type="submit" value="Save" />
+            </div>
+            <div className="protocol-header">
                 <h2>
                     Protocol id {protocol.id}
                 </h2>
+            </div>
+            <div className="protocol-content-list">
                 <details open>
                     <summary>
                         Allgemein
                     </summary>
-                    <UserSelector
-                        selectedUserId={protocol.userId}
-                        onUserChange={e => setProtocol({ ...protocol, userId: e.id, })}
-                    ></UserSelector>
-                    <div className="form-group">
-                        <label> Datum <input type="date"
-                            value={protocol.date.slice(0, 10)}
-                            onChange={e => setProtocol({ ...protocol, date: new Date(e.target.value).toISOString() })} />
-                        </label>
-                    </div>
-                    <div className="form-group comment-section">
-                        <label htmlFor="comment"> Kommentar
-                            <textarea id="comment"
-                                value={protocol.data.comment}
-                                onChange={e => setProtocol({ ...protocol, data: { ...protocol.data, comment: e.target.value } })} />
-                        </label>
+                    <div className="protocol-details-content">
+                        <UserSelector
+                            selectedUserId={protocol.userId}
+                            onUserChange={e => setProtocol({ ...protocol, userId: e.id, })}
+                        ></UserSelector>
+                        <div className="protocol-form-group">
+                            <label> Datum <input type="date"
+                                value={protocol.date.slice(0, 10)}
+                                onChange={e => setProtocol({ ...protocol, date: new Date(e.target.value).toISOString() })} />
+                            </label>
+                        </div>
+                        <div className="protocol-form-group protocol-comment-section">
+                            <label htmlFor="comment"> Kommentar
+                                <textarea id="comment"
+                                    value={protocol.data.comment}
+                                    onChange={e => setProtocol({ ...protocol, data: { ...protocol.data, comment: e.target.value } })} />
+                            </label>
+                        </div>
                     </div>
                 </details>
 
@@ -139,44 +145,46 @@ export default function ProtocolPage() {
                             <summary>
                                 {chapter.identifier} {chapter.name}
                             </summary>
-                            {protocol.data.data
-                                .filter(x => x.chapter == chapter.identifier)
-                                .map((x, idx) => {
-                                    const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
-                                        setProtocol({
-                                            ...protocol,
-                                            data: {
-                                                ...protocol.data,
-                                                data: protocol.data.data.map((item) => x === item ? updatedItem : item)
-                                            }
-                                        });
-                                    };
+                            <div className="protocol-details-content">
+                                {protocol.data.data
+                                    .filter(x => x.chapter == chapter.identifier)
+                                    .map((x, idx) => {
+                                        const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
+                                            setProtocol({
+                                                ...protocol,
+                                                data: {
+                                                    ...protocol.data,
+                                                    data: protocol.data.data.map((item) => x === item ? updatedItem : item)
+                                                }
+                                            });
+                                        };
 
-                                    if (x.type == "checkBox") {
-                                        return (<div className="form-group" key={x.chapter + '-' + idx}>
-                                            <label>
-                                                {x.name}
-                                                <input type="checkbox" checked={x.checked} onChange={e => handleChange({ ...x, checked: e.target.checked })} />
-                                            </label>
-                                        </div>);
-                                    } else if (x.type == "number") {
-                                        return (<div className="form-group" key={x.chapter + '-' + idx}>
-                                            <label>
-                                                {x.name}
-                                                <input type="number" value={x.value} onChange={e => handleChange({ ...x, value: +e.target.value })} />
-                                            </label>
-                                        </div>);
-                                    } else if (x.type == "text") {
-                                        return (<div className="form-group" key={x.chapter + '-' + idx}>
-                                            <label>
-                                                {x.name}
-                                                <input type="text" value={x.value} onChange={e => handleChange({ ...x, value: e.target.value })} />
-                                            </label>
-                                        </div>);
-                                    } else {
-                                        assertUnreachable(x);
-                                    }
-                                })}
+                                        if (x.type == "checkBox") {
+                                            return (<div className="protocol-form-group" key={x.chapter + '-' + idx}>
+                                                <label>
+                                                    {x.name}
+                                                    <input type="checkbox" checked={x.checked} onChange={e => handleChange({ ...x, checked: e.target.checked })} />
+                                                </label>
+                                            </div>);
+                                        } else if (x.type == "number") {
+                                            return (<div className="protocol-form-group" key={x.chapter + '-' + idx}>
+                                                <label>
+                                                    {x.name}
+                                                    <input type="number" value={x.value} onChange={e => handleChange({ ...x, value: +e.target.value })} />
+                                                </label>
+                                            </div>);
+                                        } else if (x.type == "text") {
+                                            return (<div className="protocol-form-group" key={x.chapter + '-' + idx}>
+                                                <label>
+                                                    {x.name}
+                                                    <input type="text" value={x.value} onChange={e => handleChange({ ...x, value: e.target.value })} />
+                                                </label>
+                                            </div>);
+                                        } else {
+                                            assertUnreachable(x);
+                                        }
+                                    })}
+                            </div>
                         </details>
                     );
                 })}

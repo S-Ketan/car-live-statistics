@@ -1,26 +1,239 @@
-.list {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
+/* Protocol Page Container */
+.protocol-page-form {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: var(--bg-dark);
 }
 
-
-.list details {
+/* Action Buttons Container */
+.protocol-actions {
     display: flex;
-    flex-direction: column;
-
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.comment-section {
+.protocol-actions button,
+.protocol-actions a {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.protocol-actions button {
+    background-color: var(--primary-pink);
+    color: white;
+}
+
+.protocol-actions button:hover {
+    background-color: var(--accent-pink);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(233, 30, 99, 0.3);
+}
+
+.protocol-actions a {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+}
+
+.protocol-actions a:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: var(--accent-pink);
+    color: var(--accent-pink);
+}
+
+.protocol-actions input[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.protocol-actions input[type="submit"]:hover {
+    background-color: #45a049;
+}
+
+/* Protocol Header */
+.protocol-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.protocol-header h2 {
+    color: var(--text-main);
+    font-family: var(--font-head);
+    font-size: 2rem;
+    margin: 0;
+}
+
+/* Content List Container */
+.protocol-content-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Details/Sections Styling */
+.protocol-content-list details {
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.protocol-content-list details:hover {
+    border-color: rgba(233, 30, 99, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.protocol-content-list details[open] {
+    border-color: var(--primary-pink);
+}
+
+.protocol-content-list summary {
+    padding: 18px 24px;
+    background: linear-gradient(135deg, rgba(233, 30, 99, 0.1), rgba(255, 20, 147, 0.05));
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-main);
+    font-family: var(--font-head);
+    transition: background 0.2s ease;
+    user-select: none;
+    position: relative;
+}
+
+.protocol-content-list summary:hover {
+    background: linear-gradient(135deg, rgba(233, 30, 99, 0.15), rgba(255, 20, 147, 0.1));
+}
+
+.protocol-content-list summary::before {
+    content: '▶';
+    display: inline-block;
+    margin-right: 12px;
+    transition: transform 0.2s ease;
+    color: var(--accent-pink);
+}
+
+.protocol-content-list details[open] summary::before {
+    transform: rotate(90deg);
+}
+
+/* Details Content */
+.protocol-details-content {
+    padding: 24px;
+}
+
+/* Form Groups */
+.protocol-form-group {
+    margin-bottom: 20px;
+}
+
+.protocol-form-group label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-main);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.protocol-form-group input[type="text"],
+.protocol-form-group input[type="number"],
+.protocol-form-group input[type="date"],
+.protocol-form-group textarea {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text-main);
+    font-size: 1rem;
+    font-family: var(--font-body);
+    transition: all 0.2s ease;
+}
+
+.protocol-form-group input[type="text"]:focus,
+.protocol-form-group input[type="number"]:focus,
+.protocol-form-group input[type="date"]:focus,
+.protocol-form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent-pink);
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.protocol-form-group input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--accent-pink);
+    margin-left: 10px;
+}
+
+/* Comment Section */
+.protocol-comment-section {
     margin-top: 15px;
 }
 
-#comment {
-    font-family: "Source Sans 3", system-ui, sans-serif;
-    padding: 5px;
-    border-radius: 8px;
+.protocol-comment-section textarea {
+    min-height: 120px;
+    resize: vertical;
+    font-family: var(--font-body);
 }
 
-.form-group {
-    margin-bottom: 10px;
+/* Responsive Design */
+@media (max-width: 768px) {
+    .protocol-page-form {
+        padding: 15px;
+    }
+    
+    .protocol-actions {
+        flex-direction: column;
+    }
+    
+    .protocol-actions button,
+    .protocol-actions a,
+    .protocol-actions input[type="submit"] {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+    
+    .protocol-header h2 {
+        font-size: 1.5rem;
+    }
+    
+    .protocol-content-list summary {
+        padding: 14px 18px;
+        font-size: 1rem;
+    }
+    
+    .protocol-details-content {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .protocol-header h2 {
+        font-size: 1.3rem;
+    }
+    
+    .protocol-content-list summary {
+        font-size: 0.95rem;
+    }
 }

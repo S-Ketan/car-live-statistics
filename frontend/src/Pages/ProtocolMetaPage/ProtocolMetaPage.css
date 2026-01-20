@@ -1,0 +1,407 @@
+/* Protocol Meta Page Container */
+.protocol-meta-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: var(--bg-dark);
+}
+
+/* Page Header */
+.protocol-meta-header {
+    margin-bottom: 30px;
+}
+
+.protocol-meta-header h2 {
+    color: var(--text-main);
+    font-family: var(--font-head);
+    font-size: 2rem;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Info Section */
+.protocol-meta-info {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.protocol-meta-info p {
+    color: var(--text-main);
+    font-size: 1rem;
+    margin: 10px 0;
+}
+
+/* Main Action Buttons */
+.protocol-meta-main-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.protocol-meta-main-actions button {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    font-family: var(--font-body);
+}
+
+.protocol-meta-add-chapter {
+    background-color: var(--primary-pink);
+    color: white;
+}
+
+.protocol-meta-add-chapter:hover {
+    background-color: var(--accent-pink);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(233, 30, 99, 0.4);
+}
+
+/* Control Buttons Group */
+.protocol-meta-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.protocol-meta-controls button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    font-family: var(--font-body);
+}
+
+.protocol-meta-btn-back {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+}
+
+.protocol-meta-btn-back:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: var(--text-main);
+}
+
+.protocol-meta-btn-save {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.protocol-meta-btn-save:hover {
+    background-color: #45a049;
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.protocol-meta-btn-apply {
+    background-color: var(--primary-pink);
+    color: white;
+}
+
+.protocol-meta-btn-apply:hover {
+    background-color: var(--accent-pink);
+    box-shadow: 0 4px 12px rgba(233, 30, 99, 0.3);
+}
+
+/* Chapters List */
+.protocol-meta-chapters {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Chapter Details */
+.protocol-meta-chapter {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.protocol-meta-chapter:hover {
+    border-color: rgba(233, 30, 99, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.protocol-meta-chapter[open] {
+    border-color: var(--primary-pink);
+}
+
+/* Chapter Summary/Header */
+.protocol-meta-chapter-summary {
+    padding: 18px 24px;
+    background: linear-gradient(135deg, rgba(233, 30, 99, 0.1), rgba(255, 20, 147, 0.05));
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    transition: background 0.2s ease;
+    user-select: none;
+}
+
+.protocol-meta-chapter-summary:hover {
+    background: linear-gradient(135deg, rgba(233, 30, 99, 0.15), rgba(255, 20, 147, 0.1));
+}
+
+.protocol-meta-chapter-summary::before {
+    content: '▶';
+    display: inline-block;
+    margin-right: 8px;
+    transition: transform 0.2s ease;
+    color: var(--accent-pink);
+    font-size: 0.9rem;
+}
+
+.protocol-meta-chapter[open] .protocol-meta-chapter-summary::before {
+    transform: rotate(90deg);
+}
+
+/* Chapter Summary Inputs */
+.protocol-meta-chapter-id-input {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    width: 80px;
+    font-family: var(--font-body);
+    transition: all 0.2s ease;
+}
+
+.protocol-meta-chapter-id-input:focus {
+    outline: none;
+    border-color: var(--accent-pink);
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.protocol-meta-chapter-name-input {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 1rem;
+    font-weight: 500;
+    flex: 1;
+    min-width: 200px;
+    font-family: var(--font-body);
+    transition: all 0.2s ease;
+}
+
+.protocol-meta-chapter-name-input:focus {
+    outline: none;
+    border-color: var(--accent-pink);
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.protocol-meta-chapter-delete-btn {
+    background-color: #f44336;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    font-family: var(--font-body);
+}
+
+.protocol-meta-chapter-delete-btn:hover {
+    background-color: #d32f2f;
+    box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+}
+
+/* Chapter Content */
+.protocol-meta-chapter-content {
+    padding: 24px;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.protocol-meta-add-field-btn {
+    background-color: rgba(233, 30, 99, 0.2);
+    color: var(--text-main);
+    border: 1px solid var(--primary-pink);
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    transition: all 0.2s ease;
+    font-family: var(--font-body);
+}
+
+.protocol-meta-add-field-btn:hover {
+    background-color: rgba(233, 30, 99, 0.3);
+    border-color: var(--accent-pink);
+    color: var(--accent-pink);
+}
+
+/* Fields Container */
+.protocol-meta-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Individual Field */
+.protocol-meta-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    flex-wrap: wrap;
+    transition: all 0.2s ease;
+}
+
+.protocol-meta-field:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.protocol-meta-field-name-input {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    flex: 1;
+    min-width: 200px;
+    font-family: var(--font-body);
+    transition: all 0.2s ease;
+}
+
+.protocol-meta-field-name-input:focus {
+    outline: none;
+    border-color: var(--accent-pink);
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.protocol-meta-field-type-select {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s ease;
+    min-width: 130px;
+}
+
+.protocol-meta-field-type-select:focus {
+    outline: none;
+    border-color: var(--accent-pink);
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.protocol-meta-field-type-select option {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+}
+
+.protocol-meta-field-delete-btn {
+    background-color: #f44336;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    font-family: var(--font-body);
+}
+
+.protocol-meta-field-delete-btn:hover {
+    background-color: #d32f2f;
+    box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .protocol-meta-container {
+        padding: 15px;
+    }
+
+    .protocol-meta-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .protocol-meta-controls,
+    .protocol-meta-main-actions {
+        flex-direction: column;
+    }
+
+    .protocol-meta-controls button,
+    .protocol-meta-main-actions button {
+        width: 100%;
+        text-align: center;
+    }
+
+    .protocol-meta-chapter-summary {
+        padding: 14px 18px;
+    }
+
+    .protocol-meta-chapter-content {
+        padding: 16px;
+    }
+
+    .protocol-meta-field {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .protocol-meta-field-name-input,
+    .protocol-meta-field-type-select,
+    .protocol-meta-field-delete-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .protocol-meta-header h2 {
+        font-size: 1.3rem;
+    }
+
+    .protocol-meta-chapter-summary {
+        font-size: 0.95rem;
+    }
+
+    .protocol-meta-chapter-id-input {
+        width: 60px;
+    }
+
+    .protocol-meta-chapter-name-input {
+        min-width: 150px;
+    }
+}

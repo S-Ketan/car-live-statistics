@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router";
 import { getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import type { Protocol } from "../ProtocolOverviewPage/types";
 import UserSelector from "../../features/users/UserSelector";
+import './ProtocolMetaPage.css';
 
 type ChapterID = Protocol['data']['chapters'][0]['identifier'];
 type FieldType = Protocol['data']['data'][0]['type'];
@@ -123,29 +124,36 @@ export function ProtocolMetaPage() {
     }
 
     return (
-        <div className="list">
-            <h2>Protokollpunkte bearbeiten</h2>
-
-            <UserSelector selectedUserId={protocol.userId} />
-            <p>Kommentar: {protocol.data.comment}</p>
-
-
-            <button onClick={addChapter}>Kapitel hinzufügen</button>
-
-            <div>
-                <button onClick={goBack}>Zurück</button>
-                <button onClick={async () => { await updateProtocolInternal(); goBack() }}>Speichern & Zurück</button>
-                <button onClick={updateProtocolInternal}>Übernehmen</button>
+        <div className="protocol-meta-container">
+            <div className="protocol-meta-header">
+                <h2>Protokollpunkte bearbeiten</h2>
             </div>
 
-            {protocol.data.chapters
-                .sort((a, b) => a.identifier.localeCompare(b.identifier, undefined, { 'numeric': true }))
-                .map((chapter) => {
-                    return (
-                        <details open key={chapter.identifier}>
-                            <summary>
-                                <input
-                                    value={chapter.identifier}
+            <div className="protocol-meta-info">
+                <UserSelector selectedUserId={protocol.userId} />
+                <p>Kommentar: {protocol.data.comment}</p>
+            </div>
+
+            <div className="protocol-meta-main-actions">
+                <button className="protocol-meta-add-chapter" onClick={addChapter}>Kapitel hinzufügen</button>
+            </div>
+
+            <div className="protocol-meta-controls">
+                <button className="protocol-meta-btn-back" onClick={goBack}>Zurück</button>
+                <button className="protocol-meta-btn-save" onClick={async () => { await updateProtocolInternal(); goBack() }}>Speichern & Zurück</button>
+                <button className="protocol-meta-btn-apply" onClick={updateProtocolInternal}>Übernehmen</button>
+            </div>
+
+            <div className="protocol-meta-chapters">
+                {protocol.data.chapters
+                    .sort((a, b) => a.identifier.localeCompare(b.identifier, undefined, { 'numeric': true }))
+                    .map((chapter) => {
+                        return (
+                            <details className="protocol-meta-chapter" open key={chapter.identifier}>
+                                <summary className="protocol-meta-chapter-summary">
+                                    <input
+                                        className="protocol-meta-chapter-id-input"
+                                        value={chapter.identifier}
                                     onChange={e => {
                                         if (!e.target.value.match(/^\d*\.\d*$/)) {
                                             return;
@@ -160,41 +168,45 @@ export function ProtocolMetaPage() {
                                             }
                                         }));
                                     }}
-                                />
-                                <input
-                                    value={chapter.name}
-                                    onChange={e => {
-                                        setProtocol(p => ({
-                                            ...p,
-                                            data: {
-                                                ...p.data,
-                                                chapters: p.data.chapters.map(c =>
-                                                    c.identifier === chapter.identifier
-                                                        ? { ...c, name: e.target.value }
-                                                        : c
-                                                )
-                                            }
-                                        }));
-                                    }}
-                                />
-                                <button onClick={() => deleteChapter(chapter.identifier)}>
-                                    Löschen
-                                </button>
-                            </summary>
+                                    />
+                                    <input
+                                        className="protocol-meta-chapter-name-input"
+                                        value={chapter.name}
+                                        onChange={e => {
+                                            setProtocol(p => ({
+                                                ...p,
+                                                data: {
+                                                    ...p.data,
+                                                    chapters: p.data.chapters.map(c =>
+                                                        c.identifier === chapter.identifier
+                                                            ? { ...c, name: e.target.value }
+                                                            : c
+                                                    )
+                                                }
+                                            }));
+                                        }}
+                                    />
+                                    <button className="protocol-meta-chapter-delete-btn" onClick={() => deleteChapter(chapter.identifier)}>
+                                        Löschen
+                                    </button>
+                                    </summary>
 
-
-                            <button onClick={() => addField(chapter.identifier)}>
-                                Punkt hinzufügen
-                            </button>
-                            {protocol.data.data.filter(
+                                <div className="protocol-meta-chapter-content">
+                                    <button className="protocol-meta-add-field-btn" onClick={() => addField(chapter.identifier)}>
+                                        Punkt hinzufügen
+                                    </button>
+                                    <div className="protocol-meta-fields">
+                                        {protocol.data.data.filter(
                                 f => f.chapter === chapter.identifier
-                            ).map((field, idx) => {
-                                return (
-                                    <div
-                                        key={chapter.identifier + idx}
-                                    >
-                                        <input
-                                            value={field.name}
+                                        ).map((field, idx) => {
+                                            return (
+                                                <div
+                                                    className="protocol-meta-field"
+                                                    key={chapter.identifier + idx}
+                                                >
+                                                    <input
+                                                        className="protocol-meta-field-name-input"
+                                                        value={field.name}
                                             onChange={e => {
                                                 setProtocol(p => ({
                                                     ...p,
@@ -206,10 +218,11 @@ export function ProtocolMetaPage() {
                                                     }
                                                 }));
                                             }}
-                                        />
+                                                    />
 
-                                        <select
-                                            value={field.type}
+                                                    <select
+                                                        className="protocol-meta-field-type-select"
+                                                        value={field.type}
                                             onChange={e => {
                                                 const type = e.target.value as FieldType;
                                                 setProtocol(p => ({
@@ -233,16 +246,18 @@ export function ProtocolMetaPage() {
                                             <option value="number">number</option>
                                             <option value="checkBox">checkbox</option>
                                         </select>
-                                        <button onClick={() => deleteField(field)}>
+                                        <button className="protocol-meta-field-delete-btn" onClick={() => deleteField(field)}>
                                             Löschen
                                         </button>
                                     </div>
                                 );
-                            })
-                            }
-                        </details>
-                    );
-                })}
-        </div >
+                            })}
+                                    </div>
+                                </div>
+                            </details>
+                        );
+                    })}
+            </div>
+        </div>
     );
 }
