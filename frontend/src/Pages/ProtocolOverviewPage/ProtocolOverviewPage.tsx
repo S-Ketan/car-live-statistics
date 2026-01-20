@@ -54,6 +54,6 @@ export function isFilled(protocol: Protocol["data"]["data"][0]) {
         return protocol.value != undefined
     }
     if (protocol.type == "text") {
-        return protocol.value != undefined
+        return protocol.value
     }
 }
