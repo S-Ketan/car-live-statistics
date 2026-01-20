@@ -115,7 +115,7 @@ export default function ProtocolPage() {
                         Allgemein
                     </summary>
                     <UserSelector
-                        selectedUserId={'' + protocol.userId}
+                        selectedUserId={protocol.userId}
                         onUserChange={e => setProtocol({ ...protocol, userId: e.id, })}
                     ></UserSelector>
                     <div className="form-group">

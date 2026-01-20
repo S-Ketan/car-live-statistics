@@ -4,7 +4,7 @@ import { getUsers } from "./usersApi";
 import { fuzzySearch } from "../utils";
 
 interface UserSelectorProps {
-    selectedUserId: string;
+    selectedUserId: number;
     onUserChange: (user: UserData) => void;
 }
 
