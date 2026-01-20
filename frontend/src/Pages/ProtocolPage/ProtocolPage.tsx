@@ -147,27 +147,27 @@ export default function ProtocolPage() {
                                             ...protocol,
                                             data: {
                                                 ...protocol.data,
-                                                data: protocol.data.data.map((item, i) => i === idx ? updatedItem : item)
+                                                data: protocol.data.data.map((item) => x === item ? updatedItem : item)
                                             }
                                         });
                                     };
 
                                     if (x.type == "checkBox") {
-                                        return (<div className="form-group" key={x.name}>
+                                        return (<div className="form-group" key={x.chapter + '-' + idx}>
                                             <label>
                                                 {x.name}
                                                 <input type="checkbox" checked={x.checked} onChange={e => handleChange({ ...x, checked: e.target.checked })} />
                                             </label>
                                         </div>);
                                     } else if (x.type == "number") {
-                                        return (<div className="form-group" key={x.name}>
+                                        return (<div className="form-group" key={x.chapter + '-' + idx}>
                                             <label>
                                                 {x.name}
                                                 <input type="number" value={x.value} onChange={e => handleChange({ ...x, value: +e.target.value })} />
                                             </label>
                                         </div>);
                                     } else if (x.type == "text") {
-                                        return (<div className="form-group" key={x.name}>
+                                        return (<div className="form-group" key={x.chapter + '-' + idx}>
                                             <label>
                                                 {x.name}
                                                 <input type="text" value={x.value} onChange={e => handleChange({ ...x, value: e.target.value })} />
