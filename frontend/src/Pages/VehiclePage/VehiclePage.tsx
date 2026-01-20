@@ -2,7 +2,12 @@ import React, { useState, useEffect } from "react";
 import "./VehiclePage.css";
 import { useVehicleDashboard } from "../useVehicleDashboard/useVehicleDashboard";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { API_URL as API } from "../../features/utils";
 
+interface Vehicle {
+  id: number;
+  name: string;
+}
 
 interface GaugeProps {
   label: string;
@@ -55,7 +60,30 @@ const Gauge: React.FC<GaugeProps> = ({ label, value = 0 }) => {
 
 
 const VehiclePage: React.FC = () => {
-  const [period, setPeriod] = useState<"Monat" | "Jahr">("Monat");
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
+  const [vehiclesLoading, setVehiclesLoading] = useState(true);
+
+  // Load vehicles
+  useEffect(() => {
+    const fetchVehicles = async () => {
+      try {
+        const res = await fetch(`${API}/vehicles`);
+        if (!res.ok) throw new Error("Failed to load vehicles");
+        const data = await res.json();
+        const vehicleList = Array.isArray(data) ? data : [];
+        setVehicles(vehicleList);
+        if (vehicleList.length > 0) {
+          setSelectedVehicleId(vehicleList[0].id);
+        }
+      } catch (e) {
+        console.error("Error loading vehicles:", e);
+      } finally {
+        setVehiclesLoading(false);
+      }
+    };
+    fetchVehicles();
+  }, []);
 
   const {
     tireWear,
@@ -64,25 +92,45 @@ const VehiclePage: React.FC = () => {
     loading,
     error,
   } = useVehicleDashboard(
-    1, // Braucht noch Authentication
-    period === "Monat" ? "month" : "year"
+    selectedVehicleId || 1,
+    "month"
   );
+
+  // Debug logging
+  useEffect(() => {
+    console.log("Vehicle selected:", selectedVehicleId);
+    console.log("Tire wear data:", tireWear);
+    console.log("Battery data:", battery);
+    console.log("Remaining life data:", remainingLife);
+    console.log("Loading:", loading);
+    console.log("Error:", error);
+  }, [selectedVehicleId, tireWear, battery, remainingLife, loading, error]);
 
   return (
     <div className="app">
       <header className="header">
         <h1>Vehicle Performance Monitor</h1>
-        <div className="user-icon">👤</div>
+        
       </header>
 
       <div className="toolbar">
-        <span>Zeitraum</span>
-        <button className={period === "Monat" ? "active" : ""} onClick={() => setPeriod("Monat")}>
-          Monat
-        </button>
-        <button className={period === "Jahr" ? "active" : ""} onClick={() => setPeriod("Jahr")}>
-          Jahr
-        </button>
+        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+          <div>
+            <label style={{ marginRight: '10px' }}>Vehicle:</label>
+            <select
+              value={selectedVehicleId ?? ""}
+              onChange={(e) => setSelectedVehicleId(Number(e.target.value))}
+              disabled={vehiclesLoading}
+              style={{ padding: '5px 10px' }}
+            >
+              {vehicles.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       {loading && <p>Lade Daten…</p>}

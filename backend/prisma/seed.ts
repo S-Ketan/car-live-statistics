@@ -59,6 +59,9 @@ async function main() {
         { name: 'SpeedSensor', unit: 'kmh', vehicleId: v.id },
         { name: 'BatteryUsage', unit: 'ah', vehicleId: v.id },
         { name: 'BrakeDurability', unit: '%', vehicleId: v.id },
+        { name: 'TireWear', unit: '%', vehicleId: v.id },
+        { name: 'Battery', unit: '%', vehicleId: v.id },
+        { name: 'Lifetime', unit: '%', vehicleId: v.id },
       ],
     });
   }
@@ -121,6 +124,18 @@ async function main() {
       }
       if (sensor.name === 'BrakeDurability') {
         min = 20;
+        max = 100; // %
+      }
+      if (sensor.name === 'TireWear') {
+        min = 10;
+        max = 95; // %
+      }
+      if (sensor.name === 'Battery') {
+        min = 20;
+        max = 100; // %
+      }
+      if (sensor.name === 'Lifetime') {
+        min = 15;
         max = 100; // %
       }
 
