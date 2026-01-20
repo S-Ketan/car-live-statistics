@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import type { Protocol } from "../ProtocolOverviewPage/types";
 import { Link, redirect, useNavigate, useParams } from "react-router";
 import './ProtocolPage.css';
-import { duplicateProtocol, getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
+import { deleteProtocol, duplicateProtocol, getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import { assertUnreachable } from "../../features/utils";
 import UserSelector from "../../features/users/UserSelector";
 
@@ -81,10 +81,30 @@ export default function ProtocolPage() {
             });
     }
 
+    async function deleteProtocolInternal() {
+        const res = confirm('are you sure that you want to delete this')
+        if (!res) {
+            return;
+        }
+        deleteProtocol(protocol!.id)
+            .then(() => {
+                navigate('/protocol/');
+            })
+            .catch(err => {
+                if (err.statusCode == 404) {
+                    setError('nicht gefunden');
+                } else {
+                    console.error(err)
+                    setError(JSON.stringify(err))
+                }
+            });
+    }
+
     return (
         <form action={updateProtocolInternal}>
             <div className="list">
                 <button onClick={duplicateProtocolInternal}>Duplizieren</button>
+                <button onClick={deleteProtocolInternal}>Löschen</button>
                 <Link to="meta">Felder bearbeiten</Link>
                 <input type="submit" value="Save" />
                 <h2>
