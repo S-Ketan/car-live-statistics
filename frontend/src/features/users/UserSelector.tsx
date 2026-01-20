@@ -5,7 +5,10 @@ import { fuzzySearch } from "../utils";
 
 interface UserSelectorProps {
     selectedUserId: number;
-    onUserChange: (user: UserData) => void;
+    /**
+     * undefined disables editing
+     */
+    onUserChange?: (user: UserData) => void | undefined;
 }
 
 export default function UserSelector({ selectedUserId, onUserChange }: UserSelectorProps) {
@@ -39,15 +42,21 @@ export default function UserSelector({ selectedUserId, onUserChange }: UserSelec
 
     return (
         <div className="form-group user-selection">
-            <input
+            {
+                onUserChange &&
+                <input
                 type="text"
                 placeholder="Nutzer suchen..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="form-control"
-            />
+                />
+            }
             <label>Nutzer</label>
-            <select value={selectedUserId} onChange={(e) => {
+            <select
+                value={selectedUserId}
+                disabled={!onUserChange}
+                onChange={(e) => {
                 const user = users.find(u => u.id === Number(e.target.value));
                 if (user) onUserChange(user);
             }}>

@@ -107,7 +107,7 @@ export function ProtocolMetaPage() {
         <div className="list">
             <h2>Protokollpunkte bearbeiten</h2>
 
-            <UserSelector selectedUserId={protocol.userId} onUserChange={() => { }} />
+            <UserSelector selectedUserId={protocol.userId} />
             <p>Kommentar: {protocol.data.comment}</p>
 
             <button onClick={addChapter}>Kapitel hinzufügen</button>
