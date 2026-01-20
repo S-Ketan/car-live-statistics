@@ -4,6 +4,7 @@ import { useParams } from "react-router";
 import './ProtocolPage.css';
 import { getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import { assertUnreachable } from "../../features/utils";
+import UserSelector from "../../features/users/UserSelector";
 
 export default function ProtocolPage() {
     const params = useParams<'id'>();
@@ -44,8 +45,9 @@ export default function ProtocolPage() {
 
     async function updateProtocolInternal() {
         updateProtocol(protocol!)
-            .then(() => {
+            .then(x => {
                 setError(undefined);
+                setProtocol(x)
             })
             .catch(err => {
                 if (err.statusCode == 404) {
@@ -69,11 +71,10 @@ export default function ProtocolPage() {
                     <summary>
                         Allgemein
                     </summary>
-                    <div className="form-group">
-                        <label> Nutzer <input type="text"
-                            value={protocol.User.name}
-                            onChange={e => setProtocol({ ...protocol, User: { ...protocol.User, name: e.target.value }, })} /> </label>
-                    </div>
+                    <UserSelector
+                        selectedUserId={'' + protocol.userId}
+                        onUserChange={e => setProtocol({ ...protocol, userId: e.id, })}
+                    ></UserSelector>
                     <div className="form-group">
                         <label> Datum <input type="date"
                             value={protocol.date.slice(0, 10)}

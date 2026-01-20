@@ -1,6 +1,6 @@
 import { API_URL } from "../utils";
 
-interface UserData {
+export interface UserData {
   id: number;
   name: string;
   email: string;
@@ -137,5 +137,30 @@ export function avatarBufferToDataUrl(avatarBuffer: any): string {
   } catch (e) {
     console.error('Failed to convert avatar buffer:', e);
     throw e;
+  }
+}
+
+export async function getUsers(token?: string, controller?: AbortController): Promise<UserData[]> {
+  try {
+    const headers: HeadersInit = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_URL}/users/`, {
+      headers,
+      signal: controller?.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch user data');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      return [];
+    }
+    throw error;
   }
 }

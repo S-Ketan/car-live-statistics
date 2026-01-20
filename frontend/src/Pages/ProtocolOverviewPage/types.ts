@@ -1,13 +1,11 @@
+import type { UserData } from "../../features/users/usersApi";
+
 export interface Protocol {
     data: ProtocolData,
     date: string, // ISO time
-    User: User,
+    User: UserData,
     id: number,
-}
-
-interface User {
-    id: number,
-    name: string,
+    userId: number,
 }
 
 interface ProtocolData {

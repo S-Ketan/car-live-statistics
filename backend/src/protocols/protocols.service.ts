@@ -14,11 +14,17 @@ export class ProtocolsService {
   }
 
   findAll() {
-    return this.prismaService.protocol.findMany({ include: { User: { select: { name: true } } } , orderBy: { date: 'desc' } });
+    return this.prismaService.protocol.findMany({
+      include: { User: { select: { name: true, id: true } } },
+      orderBy: { date: 'desc' },
+    });
   }
 
   findOne(id: number) {
-    return this.prismaService.protocol.findUnique({ where: { id: id }, include: { User: { select: { name: true } } } });
+    return this.prismaService.protocol.findUnique({
+      where: { id: id },
+      include: { User: { select: { name: true, id: true } } },
+    });
   }
 
   update(id: number, updateProtocolDto: UpdateProtocolDto) {
