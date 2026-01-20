@@ -46,7 +46,7 @@ export default function ProtocolOverviewPage() {
     )
 }
 
-function isFilled(protocol: Protocol["data"]["data"][0]) {
+export function isFilled(protocol: Protocol["data"]["data"][0]) {
     if (protocol.type == 'checkBox') {
         return protocol.checked
     }
