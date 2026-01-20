@@ -85,6 +85,7 @@ export default function ProtocolPage() {
         <form action={updateProtocolInternal}>
             <div className="list">
                 <button onClick={duplicateProtocolInternal}>Duplizieren</button>
+                <Link to="meta">Felder bearbeiten</Link>
                 <input type="submit" value="Save" />
                 <h2>
                     Protocol id {protocol.id}

@@ -15,6 +15,7 @@ import UserProfilePage from './Pages/UserProfilePage/UserProfilePage';
 import { ContextProvider } from './Contexts/ContextProvider';
 import { ProtectedRoute } from './Components/ProtectedRoute';
 import { useStateContext } from './Contexts/ContextProvider';
+import { ProtocolMetaPage } from './Pages/ProtocolMetaPage/ProtocolMetaPage';
 
 function AppContent() {
   const { isLoading } = useStateContext();
@@ -63,6 +64,14 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <ProtocolPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/protocol/:id/meta"
+          element={
+            <ProtectedRoute>
+              <ProtocolMetaPage />
             </ProtectedRoute>
           }
         />
