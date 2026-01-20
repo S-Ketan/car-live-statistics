@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
-import { getProtocol } from "../../features/protocol/protocolApi";
+import { getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import type { Protocol } from "../ProtocolOverviewPage/types";
 import UserSelector from "../../features/users/UserSelector";
 
@@ -11,6 +11,7 @@ export function ProtocolMetaPage() {
     const params = useParams<'id'>();
     const [protocol, setProtocol] = useState<Protocol>(undefined as unknown as Protocol);
     const [error, setError] = useState<string | undefined>('');
+    const navigate = useNavigate();
 
     useEffect(() => {
         const controller = new AbortController()
@@ -102,6 +103,24 @@ export function ProtocolMetaPage() {
         }));
     };
 
+    async function updateProtocolInternal() {
+        updateProtocol(protocol!)
+            .then(() => {
+                setError(undefined);
+            })
+            .catch(err => {
+                if (err.statusCode == 404) {
+                    setError('nicht gefunden');
+                } else {
+                    console.error(err)
+                    setError(JSON.stringify(err))
+                }
+            });
+    }
+
+    function goBack() {
+        navigate('/protocol/' + protocol.id);
+    }
 
     return (
         <div className="list">
@@ -110,7 +129,14 @@ export function ProtocolMetaPage() {
             <UserSelector selectedUserId={protocol.userId} />
             <p>Kommentar: {protocol.data.comment}</p>
 
+
             <button onClick={addChapter}>Kapitel hinzufügen</button>
+
+            <div>
+                <button onClick={goBack}>Zurück</button>
+                <button onClick={async () => { await updateProtocolInternal(); goBack() }}>Speichern & Zurück</button>
+                <button onClick={updateProtocolInternal}>Übernehmen</button>
+            </div>
 
             {protocol.data.chapters
                 .sort((a, b) => a.identifier.localeCompare(b.identifier, undefined, { 'numeric': true }))
