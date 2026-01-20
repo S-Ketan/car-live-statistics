@@ -45,8 +45,18 @@ export async function createProtocol(protocol: Protocol, controller?: AbortContr
 }
 
 export async function updateProtocol(protocol: Protocol, controller?: AbortController): Promise<Protocol | undefined> {
+    const copy: Partial<typeof protocol> = { ...protocol };
+    delete copy.id;
+    delete copy.User;
     try {
-        const res = await fetch(API_URL + '/protocols/' + protocol.id, { signal: controller?.signal, method: 'POST', body: JSON.stringify(protocol) })
+        const res = await fetch(API_URL + '/protocols/' + protocol.id, {
+            signal: controller?.signal,
+            method: 'PATCH',
+            body: JSON.stringify(copy),
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {

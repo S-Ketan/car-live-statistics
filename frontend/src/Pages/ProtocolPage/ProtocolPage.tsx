@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import type { Protocol } from "../ProtocolOverviewPage/types";
 import { useParams } from "react-router";
 import './ProtocolPage.css';
-import { getProtocol } from "../../features/protocol/protocolApi";
+import { getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import { assertUnreachable } from "../../features/utils";
 
 export default function ProtocolPage() {
@@ -42,9 +42,24 @@ export default function ProtocolPage() {
         )
     }
 
+    async function updateProtocolInternal() {
+        updateProtocol(protocol!)
+            .then(() => {
+                setError(undefined);
+            })
+            .catch(err => {
+                if (err.statusCode == 404) {
+                    setError('nicht gefunden');
+                } else {
+                    console.error(err)
+                    setError(JSON.stringify(err))
+                }
+            });
+    }
+
 
     return (
-        <form action={x => console.log(protocol)}>
+        <form action={updateProtocolInternal}>
             <input type="submit" value="Save" />
             <div className="list">
                 <p>
@@ -62,7 +77,7 @@ export default function ProtocolPage() {
                     <div className="form-group">
                         <label> Datum <input type="date"
                             value={protocol.date.slice(0, 10)}
-                            onChange={e => setProtocol({ ...protocol, date: e.target.value })} />
+                            onChange={e => setProtocol({ ...protocol, date: new Date(e.target.value).toISOString() })} />
                         </label>
                     </div>
                     <div className="form-group comment-section">
