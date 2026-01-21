@@ -25,6 +25,10 @@ export default function UserSelector({ selectedUserId, onUserChange }: UserSelec
             .then(data => {
                 setUsers(data);
                 setError(undefined);
+                const selectedUser = data.find(u => u.id === selectedUserId);
+                if (selectedUser) {
+                    setSearchTerm(selectedUser.name);
+                }
             })
             .catch(err => {
                 console.error(err);
