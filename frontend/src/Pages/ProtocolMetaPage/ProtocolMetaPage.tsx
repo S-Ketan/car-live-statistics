@@ -104,10 +104,13 @@ export function ProtocolMetaPage() {
         }));
     };
 
-    async function updateProtocolInternal() {
+    async function updateProtocolInternal(shouldGoBack: boolean = false) {
         updateProtocol(protocol!)
             .then(() => {
                 setError(undefined);
+                if (shouldGoBack) {
+                    goBack()
+                }
             })
             .catch(err => {
                 if (err.statusCode == 404) {
@@ -140,8 +143,8 @@ export function ProtocolMetaPage() {
 
             <div className="protocol-meta-controls">
                 <button className="protocol-meta-btn-back" onClick={goBack}>Zurück</button>
-                <button className="protocol-meta-btn-save" onClick={async () => { await updateProtocolInternal(); goBack() }}>Speichern & Zurück</button>
-                <button className="protocol-meta-btn-apply" onClick={updateProtocolInternal}>Übernehmen</button>
+                <button className="protocol-meta-btn-save" onClick={() => updateProtocolInternal(true)}>Speichern & Zurück</button>
+                <button className="protocol-meta-btn-apply" onClick={() => updateProtocolInternal(false)}>Übernehmen</button>
             </div>
 
             <div className="protocol-meta-chapters">
