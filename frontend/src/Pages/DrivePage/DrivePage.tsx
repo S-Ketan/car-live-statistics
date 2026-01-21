@@ -45,20 +45,18 @@ function n(v: any) {
   return Number.isFinite(x) ? x : 0;
 }
 
-// Try to extract metrics from various shapes
 function extractPartial(m: Measurement, idx: number) {
-  // Use date from measurement or create a timestamp
+ 
   const t = m.date ?? m.timestamp ?? m.time ?? m.createdAt ?? m.recordedAt ?? idx;
   const value = n(m.value ?? m.reading ?? m.measurement);
   
-  // Get sensor name (from measurement or from the sensor object we attached)
+  // Get sensor name 
   const sensorName = String(
     m.sensor?.name ?? 
     m.sensorName ?? 
     ""
   ).toLowerCase();
   
-  // Match your actual sensor names from Prisma Studio
   if (sensorName.includes("speed") || sensorName.includes("speedensor")) {
     return { t, speed: value };
   }
@@ -72,7 +70,7 @@ function extractPartial(m: Measurement, idx: number) {
     return { t, brake: value };
   }
   
-  // If no match, try direct fields as fallback
+  
   const direct = {
     rpm: n(m.rpm),
     speed: n(m.speed ?? m.speedKmh),
@@ -111,7 +109,7 @@ function mergeByTime(partials: Array<Record<string, any>>) {
 export default function DrivePage() {
   const [unit, setUnit] = useState<Unit>("kmh");
 
-  // default date range: last 90 days so it includes your 2025-11-25 drives
+  
   const [from, setFrom] = useState(() => isoNowMinusDays(90));
   const [to, setTo] = useState(() => isoNow());
 
@@ -217,14 +215,14 @@ useEffect(() => {
     setLoading(true);
     setError(null);
     try {
-      // 1) get sensors for vehicle
+      // get sensors for vehicle
       console.log("🚗 Fetching sensors for vehicle ID:", vehicleId);
       const sRes = await fetch(`${API}/sensors?vehicleId=${vehicleId}`);
       if (!sRes.ok) throw new Error(`GET /sensors failed: ${sRes.status}`);
       const sensors = await sRes.json();
       console.log("📡 Sensors found:", sensors);
 
-      // 2) fetch measurements per sensor using drive's time range
+      //  fetch measurements per sensor using drive's time range
       const driveFrom = currentDrive.startTime;
       const driveTo = currentDrive.endTime || new Date().toISOString();
       const qs = new URLSearchParams({ from: driveFrom, to: driveTo });
@@ -389,7 +387,7 @@ useEffect(() => {
       <li>Points loaded: {points.length}</li>
       <li>Average RPM : {points.length > 0 ? Math.round(points.reduce((sum, p) => sum + p.rpm, 0) / points.length) : 0}</li>
       <li>Average Speed : {points.length > 0 ? Math.round(points.reduce((sum, p) => sum + p.speed, 0) / points.length) : 0} {unit}</li>
-      <li>Battery Usage: {points.length > 0 ? (points.reduce((sum, p) => sum + p.gas, 0) / points.length).toFixed(2) : 0} Amp/Hour</li>
+      <li>Battery Usage: {points.length > 0 ? (points.reduce((sum, p) => sum + p.gas, 0) / points.length).toFixed(2) : 0} A</li>
       <li>Brake Loss: {points.length > 0 ? Math.round(points.reduce((sum, p) => sum + p.brake, 0) / points.length) : 0}%</li>
       <li>Conditions: {currentDrive?.conditions?.weather || 'Unknown'}</li>
       <li>Track: {currentDrive?.track || 'Unknown'}</li>
@@ -406,7 +404,7 @@ useEffect(() => {
               <SimpleLineChart data={rpmData} dataKey="rpm" />
             </ChartCard>
 
-            <ChartCard title="Battery usage (Amp/h)">
+            <ChartCard title="Battery usage (A)">
               <SimpleLineChart data={gasData} dataKey="gas" />
             </ChartCard>
 
