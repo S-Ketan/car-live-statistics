@@ -122,6 +122,10 @@
     background: linear-gradient(135deg, rgba(233, 30, 99, 0.15), rgba(255, 20, 147, 0.1));
 }
 
+.protocol-content-list summary::marker {
+    content: '';
+}
+
 .protocol-content-list summary::before {
     content: '▶';
     display: inline-block;

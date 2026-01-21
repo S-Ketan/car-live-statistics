@@ -5,11 +5,16 @@ import './ProtocolPage.css';
 import { deleteProtocol, duplicateProtocol, getProtocol, updateProtocol } from "../../features/protocol/protocolApi";
 import { assertUnreachable } from "../../features/utils";
 import UserSelector from "../../features/users/UserSelector";
+import ProtocolFormField from "./FormField";
+import { isFilled } from "../ProtocolOverviewPage/ProtocolOverviewPage";
+
+type sortType = 'normal' | 'missing'
 
 export default function ProtocolPage() {
     const params = useParams<'id'>();
     const [protocol, setProtocol] = useState<Protocol | undefined>();
     const [error, setError] = useState<string | undefined>('');
+    const [sort, setSort] = useState<sortType>('normal');
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -100,18 +105,108 @@ export default function ProtocolPage() {
             });
     }
 
+    function changeSort() {
+        if (sort == 'missing') {
+            setSort('normal');
+        } else if (sort == 'normal') {
+            setSort('missing');
+        } else {
+            assertUnreachable(sort);
+        }
+        console.log('sort is currently', sort);
+
+    }
+    let children;
+    if (sort == 'missing') {
+        children = (<>
+            <details open>
+                <summary>unvollständige Prüfschritte</summary>
+                <div className="protocol-details-content">
+                    {protocol.data.data
+                        .filter(x => !isFilled(x))
+                        .map((x, idx) => {
+                            const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
+                                setProtocol({
+                                    ...protocol,
+                                    data: {
+                                        ...protocol.data,
+                                        data: protocol.data.data.map((item) => x === item ? updatedItem : item)
+                                    }
+                                });
+                            };
+
+                            const chapter = protocol.data.chapters.filter(chapter => chapter.identifier == x.chapter)[0]
+                            return (<ProtocolFormField key={x.chapter + '-' + idx} item={x} onChange={handleChange} customTitle={chapter.name} />)
+                        })}
+                </div>
+            </details>
+            <details open>
+                <summary>geprüfte Prüfschritte</summary>
+                <div className="protocol-details-content">
+                    {protocol.data.data
+                        .filter(x => isFilled(x))
+                        .map((x, idx) => {
+                            const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
+                                setProtocol({
+                                    ...protocol,
+                                    data: {
+                                        ...protocol.data,
+                                        data: protocol.data.data.map((item) => x === item ? updatedItem : item)
+                                    }
+                                });
+                            };
+                            const chapter = protocol.data.chapters.filter(chapter => chapter.identifier == x.chapter)[0]
+
+                            return (<ProtocolFormField key={x.chapter + '-' + idx} item={x} onChange={handleChange} customTitle={chapter.name} />)
+                        })}
+                </div>
+            </details>
+        </>)
+    } else if (sort == 'normal') {
+        children = protocol.data.chapters.map(chapter => {
+            return (
+                <details open key={chapter.identifier}>
+                    <summary>
+                        {chapter.identifier} {chapter.name}
+                    </summary>
+                    <div className="protocol-details-content">
+                        {protocol.data.data
+                            .filter(x => x.chapter == chapter.identifier)
+                            .map((x, idx) => {
+                                const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
+                                    setProtocol({
+                                        ...protocol,
+                                        data: {
+                                            ...protocol.data,
+                                            data: protocol.data.data.map((item) => x === item ? updatedItem : item)
+                                        }
+                                    });
+                                };
+
+                                return <ProtocolFormField key={x.chapter + '-' + idx} item={x} onChange={handleChange} />;
+                            })}
+                    </div>
+                </details>
+            );
+        })
+    } else {
+        assertUnreachable(sort);
+    }
+
     return (
         <form className="protocol-page-form" action={updateProtocolInternal}>
             <div className="protocol-actions">
+                <Link to="/protocol">Zurück</Link>
                 <button type="button" onClick={duplicateProtocolInternal}>Duplizieren</button>
                 <button type="button" onClick={deleteProtocolInternal}>Löschen</button>
                 <Link to="meta">Felder bearbeiten</Link>
-                <input type="submit" value="Save" />
+                <input type="submit" value="Speichern" />
             </div>
             <div className="protocol-header">
                 <h2>
                     Protocol id {protocol.id}
                 </h2>
+                <button type="button" onClick={changeSort}>Sortieren</button>
             </div>
             <div className="protocol-content-list">
                 <details open>
@@ -139,55 +234,7 @@ export default function ProtocolPage() {
                     </div>
                 </details>
 
-                {protocol.data.chapters.map(chapter => {
-                    return (
-                        <details open key={chapter.identifier}>
-                            <summary>
-                                {chapter.identifier} {chapter.name}
-                            </summary>
-                            <div className="protocol-details-content">
-                                {protocol.data.data
-                                    .filter(x => x.chapter == chapter.identifier)
-                                    .map((x, idx) => {
-                                        const handleChange = (updatedItem: Protocol['data']['data'][0]) => {
-                                            setProtocol({
-                                                ...protocol,
-                                                data: {
-                                                    ...protocol.data,
-                                                    data: protocol.data.data.map((item) => x === item ? updatedItem : item)
-                                                }
-                                            });
-                                        };
-
-                                        if (x.type == "checkBox") {
-                                            return (<div className="protocol-form-group" key={x.chapter + '-' + idx}>
-                                                <label>
-                                                    {x.name}
-                                                    <input type="checkbox" checked={x.checked} onChange={e => handleChange({ ...x, checked: e.target.checked })} />
-                                                </label>
-                                            </div>);
-                                        } else if (x.type == "number") {
-                                            return (<div className="protocol-form-group" key={x.chapter + '-' + idx}>
-                                                <label>
-                                                    {x.name}
-                                                    <input type="number" value={x.value} onChange={e => handleChange({ ...x, value: +e.target.value })} />
-                                                </label>
-                                            </div>);
-                                        } else if (x.type == "text") {
-                                            return (<div className="protocol-form-group" key={x.chapter + '-' + idx}>
-                                                <label>
-                                                    {x.name}
-                                                    <input type="text" value={x.value} onChange={e => handleChange({ ...x, value: e.target.value })} />
-                                                </label>
-                                            </div>);
-                                        } else {
-                                            assertUnreachable(x);
-                                        }
-                                    })}
-                            </div>
-                        </details>
-                    );
-                })}
+                {children}
             </div>
         </form>
     )
