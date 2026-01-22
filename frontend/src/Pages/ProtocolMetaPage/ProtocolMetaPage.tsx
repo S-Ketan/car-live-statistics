@@ -4,6 +4,7 @@ import { getProtocol, updateProtocol } from "../../features/protocol/protocolApi
 import type { Protocol } from "../ProtocolOverviewPage/types";
 import UserSelector from "../../features/users/UserSelector";
 import './ProtocolMetaPage.css';
+import { useStateContext } from "../../Contexts/ContextProvider";
 
 type ChapterID = Protocol['data']['chapters'][0]['identifier'];
 type FieldType = Protocol['data']['data'][0]['type'];
@@ -13,10 +14,11 @@ export function ProtocolMetaPage() {
     const [protocol, setProtocol] = useState<Protocol>(undefined as unknown as Protocol);
     const [error, setError] = useState<string | undefined>('');
     const navigate = useNavigate();
+    const { token } = useStateContext();
 
     useEffect(() => {
         const controller = new AbortController()
-        getProtocol(+params.id!, controller)
+        getProtocol(+params.id!, token, controller)
             .then(data => {
                 if (!data) {
                     setError('unknown error');
@@ -105,7 +107,7 @@ export function ProtocolMetaPage() {
     };
 
     async function updateProtocolInternal(shouldGoBack: boolean = false) {
-        updateProtocol(protocol!)
+        updateProtocol(protocol!, token) // intentionally no abortController because edit should happen for sure and not be some sort of partial
             .then(() => {
                 setError(undefined);
                 if (shouldGoBack) {
@@ -157,20 +159,20 @@ export function ProtocolMetaPage() {
                                     <input
                                         className="protocol-meta-chapter-id-input"
                                         value={chapter.identifier}
-                                    onChange={e => {
-                                        if (!e.target.value.match(/^\d*\.\d*$/)) {
-                                            return;
-                                        }
-                                        const value = e.target.value as ChapterID
-                                        setProtocol(x => ({
-                                            ...x,
-                                            data: {
-                                                ...x.data,
-                                                chapters: x.data.chapters.map(y => y.identifier === chapter.identifier ? { ...y, identifier: value } : y),
-                                                data: x.data.data.map(y => y.chapter == chapter.identifier ? { ...y, chapter: value } : y)
+                                        onChange={e => {
+                                            if (!e.target.value.match(/^\d*\.\d*$/)) {
+                                                return;
                                             }
-                                        }));
-                                    }}
+                                            const value = e.target.value as ChapterID
+                                            setProtocol(x => ({
+                                                ...x,
+                                                data: {
+                                                    ...x.data,
+                                                    chapters: x.data.chapters.map(y => y.identifier === chapter.identifier ? { ...y, identifier: value } : y),
+                                                    data: x.data.data.map(y => y.chapter == chapter.identifier ? { ...y, chapter: value } : y)
+                                                }
+                                            }));
+                                        }}
                                     />
                                     <input
                                         className="protocol-meta-chapter-name-input"
@@ -192,7 +194,7 @@ export function ProtocolMetaPage() {
                                     <button className="protocol-meta-chapter-delete-btn" onClick={() => deleteChapter(chapter.identifier)}>
                                         Löschen
                                     </button>
-                                    </summary>
+                                </summary>
 
                                 <div className="protocol-meta-chapter-content">
                                     <button className="protocol-meta-add-field-btn" onClick={() => addField(chapter.identifier)}>
@@ -200,7 +202,7 @@ export function ProtocolMetaPage() {
                                     </button>
                                     <div className="protocol-meta-fields">
                                         {protocol.data.data.filter(
-                                f => f.chapter === chapter.identifier
+                                            f => f.chapter === chapter.identifier
                                         ).map((field, idx) => {
                                             return (
                                                 <div
@@ -210,51 +212,51 @@ export function ProtocolMetaPage() {
                                                     <input
                                                         className="protocol-meta-field-name-input"
                                                         value={field.name}
-                                            onChange={e => {
-                                                setProtocol(p => ({
-                                                    ...p,
-                                                    data: {
-                                                        ...p.data,
-                                                        data: p.data.data.map((f) =>
-                                                            f === field ? { ...f, name: e.target.value } : f
-                                                        )
-                                                    }
-                                                }));
-                                            }}
+                                                        onChange={e => {
+                                                            setProtocol(p => ({
+                                                                ...p,
+                                                                data: {
+                                                                    ...p.data,
+                                                                    data: p.data.data.map((f) =>
+                                                                        f === field ? { ...f, name: e.target.value } : f
+                                                                    )
+                                                                }
+                                                            }));
+                                                        }}
                                                     />
 
                                                     <select
                                                         className="protocol-meta-field-type-select"
                                                         value={field.type}
-                                            onChange={e => {
-                                                const type = e.target.value as FieldType;
-                                                setProtocol(p => ({
-                                                    ...p,
-                                                    data: {
-                                                        ...p.data,
-                                                        data: p.data.data.map((f) =>
-                                                            f === field
-                                                                ? type === "checkBox"
-                                                                    ? { ...f, type, checked: false }
-                                                                    : type === "number"
-                                                                        ? { ...f, type, value: 0 }
-                                                                        : { ...f, type, value: "" }
-                                                                : f
-                                                        )
-                                                    }
-                                                }));
-                                            }}
-                                        >
-                                            <option value="text">text</option>
-                                            <option value="number">number</option>
-                                            <option value="checkBox">checkbox</option>
-                                        </select>
-                                        <button className="protocol-meta-field-delete-btn" onClick={() => deleteField(field)}>
-                                            Löschen
-                                        </button>
-                                    </div>
-                                );
-                            })}
+                                                        onChange={e => {
+                                                            const type = e.target.value as FieldType;
+                                                            setProtocol(p => ({
+                                                                ...p,
+                                                                data: {
+                                                                    ...p.data,
+                                                                    data: p.data.data.map((f) =>
+                                                                        f === field
+                                                                            ? type === "checkBox"
+                                                                                ? { ...f, type, checked: false }
+                                                                                : type === "number"
+                                                                                    ? { ...f, type, value: 0 }
+                                                                                    : { ...f, type, value: "" }
+                                                                            : f
+                                                                    )
+                                                                }
+                                                            }));
+                                                        }}
+                                                    >
+                                                        <option value="text">text</option>
+                                                        <option value="number">number</option>
+                                                        <option value="checkBox">checkbox</option>
+                                                    </select>
+                                                    <button className="protocol-meta-field-delete-btn" onClick={() => deleteField(field)}>
+                                                        Löschen
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             </details>

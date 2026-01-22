@@ -1,10 +1,10 @@
+import { apiCall } from "../../api/apiClient";
 import type { Protocol } from "../../Pages/ProtocolOverviewPage/types";
-import { API_URL } from "../utils";
 
 
-export async function getProtocol(id: number, controller?: AbortController): Promise<Protocol | undefined> {
+export async function getProtocol(id: number, token?: string | null, controller?: AbortController): Promise<Protocol | undefined> {
     try {
-        const res = await fetch(API_URL + '/protocols/' + id, { signal: controller?.signal })
+        const res = await apiCall('/protocols/' + id, { signal: controller?.signal }, token);
         if (!res.ok) {
             throw await res.json()
         }
@@ -18,9 +18,12 @@ export async function getProtocol(id: number, controller?: AbortController): Pro
     }
 }
 
-export async function getProtocols(controller?: AbortController): Promise<Protocol[]> {
+export async function getProtocols(token?: string | null, controller?: AbortController): Promise<Protocol[]> {
     try {
-        const res = await fetch(API_URL + '/protocols', { signal: controller?.signal })
+        const res = await apiCall('/protocols', { signal: controller?.signal }, token)
+        if (!res.ok) {
+            return []
+        }
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -31,9 +34,9 @@ export async function getProtocols(controller?: AbortController): Promise<Protoc
     }
 }
 
-export async function createProtocol(protocol: Protocol, controller?: AbortController): Promise<Protocol | undefined> {
+export async function createProtocol(protocol: Protocol, token?: string | null, controller?: AbortController): Promise<Protocol | undefined> {
     try {
-        const res = await fetch(API_URL + '/protocols', { signal: controller?.signal, method: 'POST', body: JSON.stringify(protocol) })
+        const res = await apiCall('/protocols', { signal: controller?.signal, method: 'POST', body: JSON.stringify(protocol) }, token)
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -44,19 +47,19 @@ export async function createProtocol(protocol: Protocol, controller?: AbortContr
     }
 }
 
-export async function updateProtocol(protocol: Protocol, controller?: AbortController): Promise<Protocol | undefined> {
+export async function updateProtocol(protocol: Protocol, token?: string | null, controller?: AbortController): Promise<Protocol | undefined> {
     const copy: Partial<typeof protocol> = { ...protocol };
     delete copy.id;
     delete copy.User;
     try {
-        const res = await fetch(API_URL + '/protocols/' + protocol.id, {
+        const res = await apiCall('/protocols/' + protocol.id, {
             signal: controller?.signal,
             method: 'PATCH',
             body: JSON.stringify(copy),
             headers: {
                 "Content-Type": "application/json"
             }
-        })
+        }, token)
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -67,9 +70,9 @@ export async function updateProtocol(protocol: Protocol, controller?: AbortContr
     }
 }
 
-export async function duplicateProtocol(id: number, controller?: AbortController): Promise<Protocol | undefined> {
+export async function duplicateProtocol(id: number, token?: string | null, controller?: AbortController): Promise<Protocol | undefined> {
     try {
-        const res = await fetch(API_URL + '/protocols/' + id, { signal: controller?.signal, method: 'COPY' })
+        const res = await apiCall('/protocols/' + id, { signal: controller?.signal, method: 'COPY' }, token)
         return await res.json()
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {
@@ -80,9 +83,9 @@ export async function duplicateProtocol(id: number, controller?: AbortController
     }
 }
 
-export async function deleteProtocol(id: number, controller?: AbortController): Promise<void> {
+export async function deleteProtocol(id: number, token?: string | null, controller?: AbortController): Promise<void> {
     try {
-        await fetch(API_URL + '/protocols/' + id, { signal: controller?.signal, method: 'DELETE' });
+        await apiCall('/protocols/' + id, { signal: controller?.signal, method: 'DELETE' }, token);
         return;
     } catch (e) {
         if (e instanceof DOMException && e.name == 'AbortError') {

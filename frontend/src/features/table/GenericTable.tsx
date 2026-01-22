@@ -28,7 +28,7 @@ export function GenericTable<T extends withId>({ rows, columns }: Props<T>) {
     const sorted = useMemo(() => {
         if (sort) {
             const col = columns.find(c => c.header === sort.column);
-            if (!col) return;
+            if (!col) return rows;
             return [...rows].sort((a, b) => {
                 const aValue = col.accessor(a);
                 const bValue = col.accessor(b);

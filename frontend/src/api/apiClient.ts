@@ -1,11 +1,11 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../features/utils";
 
 export const apiCall = async (
   endpoint: string,
   options: RequestInit = {},
   token?: string | null
 ) => {
-  const headers = {
+  const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...options.headers,
   };

@@ -7,6 +7,7 @@ import { assertUnreachable } from "../../features/utils";
 import UserSelector from "../../features/users/UserSelector";
 import ProtocolFormField from "./FormField";
 import { isFilled } from "../ProtocolOverviewPage/ProtocolOverviewPage";
+import { useStateContext } from "../../Contexts/ContextProvider";
 
 type sortType = 'normal' | 'missing'
 
@@ -16,10 +17,11 @@ export default function ProtocolPage() {
     const [error, setError] = useState<string | undefined>('');
     const [sort, setSort] = useState<sortType>('normal');
     const navigate = useNavigate();
+    const { token } = useStateContext();
 
     useEffect(() => {
         const controller = new AbortController()
-        getProtocol(+params.id!, controller)
+        getProtocol(+params.id!, token, controller)
             .then(data => {
                 setError(undefined);
                 setProtocol(data);

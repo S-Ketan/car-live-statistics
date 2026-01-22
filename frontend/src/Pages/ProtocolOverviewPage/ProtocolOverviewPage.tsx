@@ -4,18 +4,26 @@ import './ProtocolOverviewPage.css';
 import { getProtocols } from "../../features/protocol/protocolApi";
 import { GenericTable, type ColumnDefinition } from "../../features/table/GenericTable";
 import { Link } from "react-router";
+import { useStateContext } from "../../Contexts/ContextProvider";
 
 
 export default function ProtocolOverviewPage() {
     const [protocols, setProtocols] = useState<Protocol[]>([])
+    const [error, setError] = useState<unknown>();
+    const { token } = useStateContext();
 
     useEffect(() => {
         const controller = new AbortController();
-        getProtocols(controller)
+        getProtocols(token, controller)
             .then(data => setProtocols(data))
+            .catch(err => setError(err))
 
         return () => controller.abort()
     }, [])
+
+    if (error) {
+        return <p>Error: {JSON.stringify(error)}</p>
+    }
 
     const formatter = new Intl.DateTimeFormat("de-DE");
     const columns: ColumnDefinition<Protocol>[] = [
