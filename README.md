@@ -1,6 +1,8 @@
 
 # Car Statistics Live
-    lorem 
+  -Car Live Statistics ist eine webbasierte Anwendung zur Analyse und Visualisierung fahrzeugbezogener Sensordaten in Echtzeit sowie über definierte Zeiträume.
+  -Das System ermöglicht die strukturierte Auswertung von Fahrten, Sensoren und Leistungskennzahlen wie Drehzahl, Geschwindigkeit, Kraftstoffverbrauch und Bremsverschleiß.
+  -Zusätzlich stellt eine Protokollseite eine chronologische Übersicht gespeicherter Fahrten, Messdaten und zugehöriger Anhänge zur dokumentierten Nachverfolgung bereit.
 
 ## Was enthalten ist
 - Fahrzeuge, Sensoren, Messungen und Fahrten in MySQL via Prisma
