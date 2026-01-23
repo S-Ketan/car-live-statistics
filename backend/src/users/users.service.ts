@@ -57,7 +57,42 @@ export class UsersService {
       email: dto.email,
     };
 
+    // If updating password, verify current password first
     if (dto.password) {
+      if (!dto.currentPassword) {
+        throw new UnauthorizedException('Current password is required to change password');
+      }
+
+      // Fetch the user to verify current password
+      const user = await this.prisma.user.findUnique({ where: { id } });
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      // Convert stored Buffer/Uint8Array to string (hashed password)
+      let storedHashedPassword: string;
+      const passwordData = user.password as any;
+      if (passwordData instanceof Uint8Array) {
+        storedHashedPassword = Buffer.from(passwordData).toString('utf-8');
+      } else if (Buffer.isBuffer(passwordData)) {
+        storedHashedPassword = passwordData.toString('utf-8');
+      } else if (typeof passwordData === 'string') {
+        storedHashedPassword = passwordData;
+      } else {
+        storedHashedPassword = String(passwordData);
+      }
+
+      // Verify current password
+      const isPasswordValid = await bcrypt.compare(
+        dto.currentPassword,
+        storedHashedPassword
+      );
+
+      if (!isPasswordValid) {
+        throw new UnauthorizedException('Current password is incorrect');
+      }
+
+      // Hash new password
       const saltRounds = 10;
       const hashedPassword = await bcrypt.hash(dto.password, saltRounds);
       data.password = Buffer.from(hashedPassword, 'utf-8');

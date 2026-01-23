@@ -91,6 +91,11 @@ const UserProfile: React.FC = () => {
       return;
     }
 
+    if (newPassword && !password) {
+      alert('Current password is required to change password');
+      return;
+    }
+
     try {
       const updateData: any = {
         name,
@@ -99,6 +104,7 @@ const UserProfile: React.FC = () => {
 
       if (newPassword) {
         updateData.password = newPassword;
+        updateData.currentPassword = password;
       }
 
       if (avatarFile) {
@@ -115,7 +121,12 @@ const UserProfile: React.FC = () => {
         body: JSON.stringify(updateData),
       });
 
-      if (!response.ok) throw new Error('Failed to update profile');
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Update failed:', errorData);
+        alert(`Failed to update profile: ${errorData.message || response.statusText}`);
+        return;
+      }
 
       alert('Profile updated successfully!');
       setEditing(false);
