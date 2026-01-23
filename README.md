@@ -1,98 +1,125 @@
 
 # Car Live Statistics
-  -Car Live Statistics ist eine webbasierte Anwendung zur Analyse und Visualisierung fahrzeugbezogener Sensordaten in Echtzeit sowie über definierte Zeiträume.
-  -Das System ermöglicht die strukturierte Auswertung von Fahrten, Sensoren und Leistungskennzahlen wie Drehzahl, Geschwindigkeit, Kraftstoffverbrauch und Bremsverschleiß.
-  -Zusätzlich stellt eine Protokollseite eine chronologische Übersicht gespeicherter Fahrten, Messdaten und zugehöriger Anhänge zur dokumentierten Nachverfolgung bereit.
 
-## Was enthalten ist
-- Fahrzeuge, Sensoren, Messungen und Fahrten in MySQL via Prisma
-- Protokollverwaltung mit Duplizieren und Anhängen
-- JWT-basierte Authentifizierung mit Rollenvergabe
-- Fahrzeugzustand (Batterie, Reifenabnutzung, Restlebensdauer) und Fahr-Metriken (RPM, Geschwindigkeit, Bremsen, Verbrauch)
-- React-UI mit geschützten Routen, Protokollübersicht, Fahr-Charts und Profilverwaltung
+Eine Webanwendung zur Visualisierung von Fahrzeugdaten in Echtzeit. Man kann Fahrten überwachen, Sensordaten abrufen und Metriken wie Drehzahl, Geschwindigkeit, Kraftstoffverbrauch und Bremsenverschleiß verfolgen.
 
-## Repository-Struktur
-- [backend](backend): NestJS-API, Prisma-Schema, MySQL docker-compose
-- [frontend](frontend): Vite + React Dashboard
-- [docs](docs): Wireframes und begleitende Unterlagen
+## Features
+
+- Fahrzeug-, Sensor- und Messdatenverwaltung
+- Protokolle mit Anhängen
+- JWT-Authentifizierung
+- Dashboard mit Fahrzeugstatus
+- Charts für Fahrtdaten
+- Rollenverwaltung
+
+## Projektstruktur
+
+- `backend/` - NestJS API mit Prisma und MySQL
+- `frontend/` - React + Vite
+- `docs/` - Dokumentation
 
 ## Voraussetzungen
-- Node.js 20+ und npm
-- Docker (für die mitgelieferte MySQL-Dev-Datenbank)
 
-## Schnellstart
-1) Abhängigkeiten installieren
+- Node.js 20+ und npm
+- Docker und docker-compose
+
+## Projekt einrichten
+
+### 1. Repository klonen
+
+```bash
+git clone <deine-repo-url>
+cd fs-winter-semester-project
+```
+
+### 2. Dependencies installieren
+
 ```bash
 npm install --prefix backend
 npm install --prefix frontend
 ```
 
-2) Umgebungsvariablen setzen
-- Beispiele kopieren:
+### 3. Environment-Dateien konfigurieren
+
 ```bash
 cp backend/.env.sample backend/.env
 cp frontend/.env.sample frontend/.env
 ```
-- Backend .env: `PORT`, `DATABASE_URL`, `SHADOW_DATABASE_URL`, `SWAGGER=1` um Swagger freizuschalten.
-- Frontend .env: `VITE_API_BASE_URL` (z. B. http://localhost:3000) und `VITE_USER_ID` für den Demo-User.
 
-3) Datenbank starten (aus `backend/`)
+Passe die Werte in den `.env`-Dateien an (siehe `.env.sample` für Beispiele).
+
+Wichtig für VM: In `frontend/.env` die VM-IP statt `localhost` eintragen, wenn du von außen zugreifst.
+
+### 4. Datenbank starten
+
 ```bash
 cd backend
-docker compose up -d
+docker-compose up -d
+cd ..
 ```
 
-4) Migrationen ausführen und Seed laden
+### 5. Datenbank migrieren und seeden
+
 ```bash
+cd backend
 npm run prisma generate
 npx prisma migrate deploy
-npm run prisma:seed       # Demodaten
-npm run prisma:admin      # Demo-Admin anlegen
+npm run prisma:seed     # Demo-Daten laden
+npm run prisma:admin    # Admin-User erstellen
+cd ..
 ```
 
-5) Services starten
-```bash
-# Backend (NestJS)
-npm run start:dev --prefix backend
+### 6. Backend starten
 
-# Frontend (Vite)
+```bash
+npm run start:dev --prefix backend
+```
+
+Backend läuft auf `http://localhost:3000`  
+Swagger-Docs verfügbar unter `/swagger` (wenn `SWAGGER=1` in `.env`)
+
+### 7. Frontend starten
+
+In einem neuen Terminal:
+
+```bash
 npm run dev --prefix frontend -- --host --port 5173
 ```
-Backend läuft standardmäßig auf http://localhost:3000 und bietet Swagger unter `/swagger`, wenn `SWAGGER=1` gesetzt ist. Frontend läuft auf http://localhost:5173.
 
-## Backend (NestJS + Prisma)
-- Einstieg und Pipes: [backend/src/main.ts](backend/src/main.ts) mit aktiviertem CORS und globaler Validierung.
-- Datenmodell: siehe [backend/prisma/schema.prisma](backend/prisma/schema.prisma) (Users, Roles, Vehicles, Sensors, Measurements, Drives, Protocols, Attachments).
-- Wichtige Endpunkte (Auswahl):
-  - Auth & Users: `POST /users` (Registrierung), `POST /users/login` (JWT), `GET /users/profile` (mit `Authorization: Bearer <token>`), Rollenverwaltung via `POST/DELETE /users/:userId/roles/:roleId`.
-  - Vehicles: `GET /vehicles`, `GET /vehicles/:id/dashboard?period=month|year`.
-  - Sensors & Measurements: CRUD auf `/sensors`; Messwerte via `POST /measurements/sensor/:sensorId`, `GET /measurements/sensor/:sensorId?from&to`, `PATCH/DELETE /measurements/:id`.
-  - Drives: `GET /drives?vehicleId&userId&from&to`, `GET /drives/:id`, `GET /drives/:id/measurements?from&to`, `POST /drives`, `PATCH/DELETE /drives/:id`, Gruppierung unter `GET /drives/group/by-vehicle`.
-  - Protocols: `GET/POST /protocols`, `GET /protocols/:id`, `PATCH /protocols/:id`, `COPY /protocols/:id` (duplizieren), `DELETE /protocols/:id`.
-  - Attachments: Anhängen an Fahrzeuge oder Protokolle via `POST /attachments/vehicle/:id` und `POST /attachments/protocol/:id`.
-- Datenbank: MySQL über [backend/docker-compose.yml](backend/docker-compose.yml) und via Prisma-Migrationen initialisiert.
-- Auth: JWT-Guards auf geschützten Routen, optional Swagger-Doku für Exploration.
+Frontend läuft auf `http://localhost:5173`
 
-## Frontend (React + Vite)
-- Routing: definiert in [frontend/src/App.tsx](frontend/src/App.tsx) mit geschützten Routen für Dashboard, Fahrten, Protokolle, Fahrzeuge und Profile.
-- State/Auth: [frontend/src/Contexts/ContextProvider.tsx](frontend/src/Contexts/ContextProvider.tsx) hält User + JWT in localStorage; `ProtectedRoute` schützt die Views.
-- API-Zugriff: Fetch-Helper in [frontend/src/api](frontend/src/api) und [frontend/src/features/utils.ts](frontend/src/features/utils.ts) mit `VITE_API_BASE_URL`.
-- Seiten (Kurzüberblick):
-  - Dashboard-Kacheln zur Navigation.
-  - Drive-Ansicht mit Fahrzeug-/Fahrtenwahl, Live-Metriken und Charts auf Basis von `/sensors` und `/measurements`.
-  - Protokollübersicht und Detail mit Duplizieren- und Editier-Flows.
-  - Fahrzeugzustand (Batterie, Reifenabnutzung, Lebensdauer) aus `/vehicles/:id/dashboard`.
-  - Auth (Login/Register) und Profilbearbeitung.
+## Backend-Struktur
 
-## Entwicklungsskripte
-- Backend: `npm run start:dev`, `npm run test`, `npm run test:e2e`, `npm run lint`, `npm run prisma:seed`, `npm run prisma:admin`.
-- Frontend: `npm run dev`, `npm run build`, `npm run lint`, `npm run preview`.
+- Hauptdatei: [backend/src/main.ts](backend/src/main.ts)
+- Datenbankschema: [backend/prisma/schema.prisma](backend/prisma/schema.prisma)
+- Docker-Config: [backend/docker-compose.yml](backend/docker-compose.yml)
 
-## Tests
-- Backend: Unit/E2E via Jest (`npm run test`, `npm run test:e2e`).
-- Frontend: Linting via `npm run lint`. Komponententests bei Bedarf ergänzen (noch nicht konfiguriert).
+## Frontend-Struktur
 
-## Tipps
-- Backend und MySQL-Container während der React-Nutzung laufen lassen; viele Seiten erwarten Live-Daten.
-- Bei Änderungen am Prisma-Schema: `npm run prisma generate` und Migration ausführen, dann API neu starten.
-- Swagger UI (`/swagger`) hilft beim Inspektieren der Contracts während der Frontend-Entwicklung.
+- Routing: [frontend/src/App.tsx](frontend/src/App.tsx)
+- Auth-Context: [frontend/src/Contexts/ContextProvider.tsx](frontend/src/Contexts/ContextProvider.tsx)
+- API-Utils: [frontend/src/api](frontend/src/api)
+
+Seiten: Dashboard, Fahrten, Protokolle, Fahrzeuge, Profil
+
+## Nützliche Befehle
+
+Backend:
+```bash
+npm run start:dev --prefix backend
+npm run test --prefix backend
+npm run lint --prefix backend
+```
+
+Frontend:
+```bash
+npm run dev --prefix frontend
+npm run build --prefix frontend
+npm run lint --prefix frontend
+```
+
+## Hinweise
+
+- Backend und Datenbank müssen laufen, bevor du das Frontend nutzt
+- Swagger unter `/swagger` hilft beim Testen der API
+- Bei Schema-Änderungen: `npm run prisma generate` ausführen und API neu starten
