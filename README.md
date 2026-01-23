@@ -28,7 +28,7 @@ Eine Webanwendung zur Visualisierung von Fahrzeugdaten in Echtzeit. Man kann Fah
 ### 1. Repository klonen
 
 ```bash
-git clone <deine-repo-url>
+git clone https://gitlab.hof-university.de/yassinebeddd/fs-winter-semester-project.git
 cd fs-winter-semester-project
 ```
 
