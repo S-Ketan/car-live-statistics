@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import "./DrivePage.css";
 
 import defaultAvatar from "../../assets/RacerAvatar.webp";
-
+// Recharts lib
 import {
   LineChart,
   Line,
@@ -78,13 +78,13 @@ function extractPartial(m: Measurement, idx: number) {
     brake: n(m.brake ?? m.brakeDurability ?? m.brakePercent),
   };
   
-  // Check if any direct fields exist
+  // check if any direct fields exist
   const hasDirect = direct.rpm > 0 || direct.speed > 0 || direct.gas > 0 || direct.brake > 0;
   if (hasDirect) {
     return { t, ...direct };
   }
   
-  // Default: just return timestamp
+  // fallback: just return timestamp
   return { t };
 }
 
@@ -102,7 +102,7 @@ function mergeByTime(partials: Array<Record<string, any>>) {
     if (p.brake !== undefined) cur.brake = n(p.brake);
   }
 
-  // stable ordering
+  // ordering
   return Array.from(map.values()).sort((a, b) => String(a.t).localeCompare(String(b.t)));
 }
 
@@ -126,7 +126,7 @@ export default function DrivePage() {
   const [currentDrive, setCurrentDrive] = useState<Drive | null>(null);
   const [userName, setUserName] = useState<string>("User");
 
-  // Load user data once
+  // load user data once
   useEffect(() => {
     (async () => {
       try {
@@ -141,7 +141,7 @@ export default function DrivePage() {
     })();
   }, []);
 
-  // Load vehicles once
+  // load vehicles once
   useEffect(() => {
     (async () => {
       try {
@@ -158,11 +158,11 @@ export default function DrivePage() {
     })();
   }, []);
 
-  // Load drives when vehicleId/from/to changes
-  // Add selectedDrive state
+  
+  // selectedDrive state
 const [selectedDrive, setSelectedDrive] = useState<Drive | null>(null);
 
-// Update the useEffect that loads drives
+// load  drives
 useEffect(() => {
   if (!vehicleId) return;
 
@@ -185,7 +185,7 @@ useEffect(() => {
         setDriveId(latestDrive.id);
         setSelectedDrive(latestDrive); // Store the selected drive
          setCurrentDrive(latestDrive); // Use new name
-        // Set from/to based on the drive's times
+        //  drive's times
         setFrom(latestDrive.startTime);
         setTo(latestDrive.endTime || isoNow()); // Use endTime or current time
       } else {
@@ -204,7 +204,7 @@ useEffect(() => {
   })();
 }, [vehicleId]);
 
-  // Load measurements for selected drive
+  //  measurements for selected drive
   useEffect(() => {
   if (!vehicleId || !driveId || !currentDrive) {
     setPoints([]);
@@ -216,28 +216,28 @@ useEffect(() => {
     setError(null);
     try {
       // get sensors for vehicle
-      console.log("🚗 Fetching sensors for vehicle ID:", vehicleId);
+      console.log("Fetching sensors for vehicle ID:", vehicleId);
       const sRes = await fetch(`${API}/sensors?vehicleId=${vehicleId}`);
       if (!sRes.ok) throw new Error(`GET /sensors failed: ${sRes.status}`);
       const sensors = await sRes.json();
-      console.log("📡 Sensors found:", sensors);
+      console.log("Sensors found:", sensors);
 
       //  fetch measurements per sensor using drive's time range
       const driveFrom = currentDrive.startTime;
       const driveTo = currentDrive.endTime || new Date().toISOString();
       const qs = new URLSearchParams({ from: driveFrom, to: driveTo });
-      console.log("📅 Date range:", { from: driveFrom, to: driveTo });
+      console.log("Date range:", { from: driveFrom, to: driveTo });
       
       const all = await Promise.all(
         sensors.map(async (s: any) => {
-          console.log(`📊 Fetching measurements for sensor ${s.id} (${s.name})`);
+          console.log(`Fetching measurements for sensor ${s.id} (${s.name})`);
           const r = await fetch(`${API}/measurements/sensor/${s.id}?${qs.toString()}`);
           if (!r.ok) throw new Error(`GET /measurements/sensor/${s.id} failed: ${r.status}`);
           const rows = await r.json();
           console.log(`   Got ${rows.length} measurements for sensor ${s.id}`);
           
           return rows.map((m: any, idx: number) => {
-            // Add sensor info to each measurement
+            // sensor info to each measurement
             return extractPartial({
               ...m,
               sensor: { name: s.name || `sensor-${s.id}` }
@@ -262,7 +262,7 @@ useEffect(() => {
 }, [vehicleId, driveId, currentDrive]);
 
 
-  // Chart series
+  // charts
   const rpmData = useMemo(() => points.map((p, i) => ({ t: i + 1, rpm: p.rpm })), [points]);
   const gasData = useMemo(() => points.map((p, i) => ({ t: i + 1, gas: p.gas })), [points]);
   const brakeData = useMemo(() => points.map((p, i) => ({ t: i + 1, brake: p.brake })), [points]);
@@ -311,11 +311,11 @@ useEffect(() => {
       const selectedId = Number(e.target.value);
       setDriveId(selectedId);
       
-      // Find and set the selected drive
+      // set the selected drive
       const drive = drives.find(d => d.id === selectedId);
       if (drive) {
         setCurrentDrive(drive);
-        // Update from/to based on selected drive
+        
         setFrom(drive.startTime);
         setTo(drive.endTime || isoNow());
       }
