@@ -34,6 +34,9 @@ https://excalidraw.com/#json=TQqQ5dE2MvP3Iqd3EvnFk,NzHqSknkTMYzJuUnIhcalA
 
 Yassine:
 https://wireframe.cc/wUu154
+
+Ketan : 
+https://excalidraw.com/#json=1TkAz60e-TXxVGKdf_0f8,vYRVIVrqiSqN89JPJ3VA0Q
 # Style guide
 https://hochschulehof-my.sharepoint.com/:p:/g/personal/ndostmann_hof-university_de/EctuYK-tp31OgSAkJnb-1y8BKuvPoqLBCyaiLp0dO2lE9A?e=2FEi40 (Niklas)
 # Präsentation db-schema
