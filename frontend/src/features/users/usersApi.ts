@@ -130,10 +130,29 @@ export function fileToBase64(file: File): Promise<string> {
  */
 export function avatarBufferToDataUrl(avatarBuffer: any): string {
   try {
-    const uint8Array = new Uint8Array(avatarBuffer.data || avatarBuffer);
+    let uint8Array: Uint8Array;
+    
+    if (Array.isArray(avatarBuffer)) {
+      uint8Array = new Uint8Array(avatarBuffer);
+    } else if (avatarBuffer?.data && Array.isArray(avatarBuffer.data)) {
+      uint8Array = new Uint8Array(avatarBuffer.data);
+    } else if (avatarBuffer instanceof Uint8Array) {
+      uint8Array = avatarBuffer;
+    } else if (typeof avatarBuffer === 'object' && avatarBuffer !== null) {
+      // Handle object with numeric keys like {0: 255, 1: 216, ...}
+      const keys = Object.keys(avatarBuffer);
+      const length = Math.max(...keys.map(k => parseInt(k))) + 1;
+      uint8Array = new Uint8Array(length);
+      for (let i = 0; i < length; i++) {
+        uint8Array[i] = avatarBuffer[i];
+      }
+    } else {
+      throw new Error('Invalid avatar buffer format');
+    }
+    
     const binaryString = String.fromCharCode(...uint8Array);
     const base64 = btoa(binaryString);
-    return `data:image/png;base64,${base64}`;
+    return `data:image/jpeg;base64,${base64}`;
   } catch (e) {
     console.error('Failed to convert avatar buffer:', e);
     throw e;

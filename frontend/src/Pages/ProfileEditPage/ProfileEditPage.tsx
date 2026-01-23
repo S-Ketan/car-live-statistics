@@ -54,8 +54,12 @@ const UserProfile: React.FC = () => {
       // Properly handle avatar - check if avatar exists and convert from Bytes
       if (data.avatar) {
         try {
-          setAvatarPreview(avatarBufferToDataUrl(data.avatar));
+          console.log('Avatar data:', data.avatar);
+          const dataUrl = avatarBufferToDataUrl(data.avatar);
+          console.log('Converted avatar URL:', dataUrl);
+          setAvatarPreview(dataUrl);
         } catch (e) {
+          console.error('Avatar conversion failed:', e);
           setAvatarPreview(avatar);
         }
       } else {
