@@ -8,6 +8,7 @@ import UserSelector from "../../features/users/UserSelector";
 import ProtocolFormField from "./FormField";
 import { isFilled } from "../ProtocolOverviewPage/ProtocolOverviewPage";
 import { useStateContext } from "../../Contexts/ContextProvider";
+import { AttachmentPreview } from "../../Components/AttachmentPreview";
 
 type sortType = 'normal' | 'missing'
 
@@ -197,6 +198,9 @@ export default function ProtocolPage() {
 
     return (
         <form className="protocol-page-form" action={updateProtocolInternal}>
+            {protocol.attachments.map(attachment => {
+                return <AttachmentPreview editable={true} attachment={attachment} />
+            })}
             <div className="protocol-actions">
                 <Link to="/protocol">Zurück</Link>
                 <button type="button" onClick={duplicateProtocolInternal}>Duplizieren</button>

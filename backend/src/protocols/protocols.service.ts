@@ -23,7 +23,10 @@ export class ProtocolsService {
   findOne(id: number) {
     return this.prismaService.protocol.findUnique({
       where: { id: id },
-      include: { User: { select: { name: true, id: true } } },
+      include: {
+        User: { select: { name: true, id: true } },
+        attachments: { select: { attachmentType: true, id: true, name: true } },
+      },
     });
   }
 

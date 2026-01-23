@@ -6,6 +6,7 @@ export interface Protocol {
     User: UserData,
     id: number,
     userId: number,
+    attachments: Attachment[],
 }
 
 interface ProtocolData {
@@ -43,4 +44,10 @@ interface NumberPoint extends BasePoint {
 interface TextPoint extends BasePoint {
     type: 'text';
     value: string;
+}
+
+export interface Attachment {
+    id: number;
+    name: string
+    attachmentType: string
 }

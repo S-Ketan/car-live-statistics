@@ -50,4 +50,8 @@ export class AttachmentsService {
       data: Uint8Array.from(atob(dto.data), (c) => c.charCodeAt(0)),
     };
   }
+
+  find(id: number) {
+    return this.prisma.attachment.findUniqueOrThrow({ where: { id: id } });
+  }
 }

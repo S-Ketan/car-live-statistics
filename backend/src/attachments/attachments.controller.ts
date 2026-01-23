@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  StreamableFile,
 } from '@nestjs/common';
 import { AttachmentsService } from './attachments.service';
 import { CreateAttachmentDto } from './dto/create-attachment.dto';
@@ -49,5 +50,13 @@ export class AttachmentsController {
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.attachmentsService.remove(id);
+  }
+
+  @Get(':id')
+  async getDirect(@Param('id', ParseIntPipe) id: number) {
+    const attachment = await this.attachmentsService.find(id);
+    return new StreamableFile(attachment.data, {
+      type: attachment.attachmentType,
+    });
   }
 }

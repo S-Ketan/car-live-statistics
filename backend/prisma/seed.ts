@@ -194,21 +194,22 @@ async function main() {
   // Attachments
   await Promise.all(
     Array.from({ length: 10 }).map(() =>
-      prisma.attachment.create({
-        data: {
-          name: faker.system.fileName(),
-          attachmentType: faker.system.mimeType(),
-          data: Buffer.from(faker.string.sample(50)), // Fake bytes
-          vehicleId:
-            faker.datatype.boolean()
+      {
+        const type = faker.datatype.boolean()
+        return prisma.attachment.create({
+          data: {
+            name: faker.system.fileName(),
+            attachmentType: faker.system.mimeType(),
+            data: Buffer.from(faker.string.sample(50)), // Fake bytes
+            vehicleId: type
               ? vehicles[Math.floor(Math.random() * vehicles.length)].id
               : null,
-          protocolId:
-            faker.datatype.boolean()
+            protocolId: !type
               ? protocols[Math.floor(Math.random() * protocols.length)].id
               : null,
-        },
-      })
+          },
+        });
+      }
     )
   );
 
